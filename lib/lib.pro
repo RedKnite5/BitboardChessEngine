@@ -5,10 +5,8 @@ TARGET = chess
 QT += core gui
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 CONFIG += c++20
-#CONFIG += debug
 
 QMAKE_CXXFLAGS += -fconstexpr-ops-limit=100000000  # 100 million
-#QMAKE_CXXFLAGS += -g
 
 QMAKE_CXXFLAGS += -std=c++20
 QMAKE_CXXFLAGS_RELEASE += -O3 -flto=auto -fuse-linker-plugin -ffat-lto-objects
@@ -33,7 +31,7 @@ HEADERS += \
     search.h \
     engine_worker.h \
     pesto_eval.h \
-    evaluation_tables.h
+    evaluate_tables.h
 
 FORMS += \
     mainwindow.ui

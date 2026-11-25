@@ -330,9 +330,45 @@ void UCI_loop() {
     }
 }
 
+struct ShortMove {
+    Square source = A1;
+    Square dest = A1;
+    Piece promotion = p;
+};
+
+void search_test() {
+    long long nodes = 0;
+    std::vector<Move> move_list;
+    Game game = Game();
+    const int depth = 10;
+
+
+    std::vector<ShortMove> user_move_list = {{
+        {E2, E4, p},
+        {E7, E5, p}
+    }};
+
+
+    for (ShortMove shortMove : user_move_list) {
+        game.S.negamax(game.board, depth);
+        nodes += game.S.nodes;
+
+        generate_moves(game.board, move_list);
+        Move userMove = findUserMoveUnambiguous(shortMove.source, shortMove.dest, shortMove.promotion, move_list);
+
+        game.board.make_move(userMove);
+        game.S.move_reset();
+    }
+
+    printf("total nodes: %lld\n", nodes);
+}
 
 
 int main(int argc, char **argv) {
+
+    search_test();
+
+
     UCI_loop();
 }
 

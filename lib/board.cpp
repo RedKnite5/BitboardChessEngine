@@ -103,6 +103,7 @@ constexpr int rook_relevant_occupancy_bits[64] = {
 };
 
 
+
 constexpr U64 bishopMagicNumbers[64] = {
     563504205534720,
     45618738787025920,
@@ -312,13 +313,7 @@ constexpr Piece piece_select(Piece piece, bool side) {
 }
 
 
-
-
-
 /*
-
- 000 0000 0001 1011 1111 1110
-
 Moves
 0000 0000 0000 0000 0011 1111 Source square
 0000 0000 0000 1111 1100 0000 Target square
@@ -346,9 +341,6 @@ constexpr Move encode_move(int source,
             | (enpassant << ENPASSANT_SHIFT)
             | (castle << CASTLE_SHIFT));
 }
-
-
-
 
 void Move::print_move() const {
     printf("%s\n", format().c_str());
@@ -398,7 +390,6 @@ void print_move_list(const std::vector<Move> &move_list) {
         );
     }
 }
-
 
 
 Board::Board() {

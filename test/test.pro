@@ -1,6 +1,5 @@
 TEMPLATE = app
 CONFIG += console
-CONFIG += debug
 CONFIG -= app_bundle
 
 # Google Benchmark

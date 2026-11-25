@@ -1,6 +1,5 @@
 TEMPLATE = app
 
-CONFIG += debug
 LIBS += -L../lib -lchess
 INCLUDEPATH += ../lib
 

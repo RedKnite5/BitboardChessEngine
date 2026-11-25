@@ -247,6 +247,7 @@ int Searcher::quiscence(Board &board, int alpha, int beta) {
     }
 
     nodes++;
+    ply++;
 
     auto [tt_score, tt_move] = tt.probe(board.hash_key, 0, alpha, beta);
     if (tt_score != INT32_MAX) {
@@ -270,7 +271,7 @@ int Searcher::quiscence(Board &board, int alpha, int beta) {
     std::vector<Move> move_list;
     generate_capture_moves(board, move_list);
     sort_moves(board, move_list, tt_move);
-    follow_pv = check_following_pv(move_list);
+    //follow_pv = check_following_pv(move_list);
 
     for (Move move : move_list) {
         bool king_safe = board.make_move_safe(move, state_stack);
@@ -567,58 +568,4 @@ Game::Game(const char *fen, long long time) : S(time) {
 }
 
 Game::Game(const char *fen) : Game(fen, 0) {}
-
-
-
-//int main(int argc, char **argv) {
-    //init_all();
-
-    //const char *position = "5B2/8/8/8/2P3R1/8/8/8 w - - 0 1";
-    //const char *position = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1 ";
-    //const char *position = "2q5/3P4/8/6pP/8/r1b5/1P6/8 w - g6 0 1";
-    //const char *position = "k7/7P/8/3pP3/8/K7/8/8 w - d6 0 1";
-    //const char *position = "k7/7P/8/8/8/K7/p7/8 b - - 0 1";
-    //const char *position = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R b KQkq - 0 1 ";
-    //const char *position = "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1 ";
-    // const char *position = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 ";
-
-    // printf("Start!\n");
-
-    // const char *fen = "1rb5/1p2k2r/p5n1/2p1pp2/2B5/6P1/PPPB1PP1/2KR4 w - - 1 0";
-
-    //play(start_position, 15, 8);
-
-
-    // const char *many_attacks = "4k3/1pppp3/2rRnbpr/p2PQ1B1/1PP2p1n/1Nq5/PBRPpPPP/1NbK4 b - - 0 1";
-
-    // Board board = Board(many_attacks);
-    // std::vector<int> move_list;
-    // generate_moves(board, move_list);
-    // std::ranges::sort(move_list, {}, [&board](int move){ return -score_move(board, move); });
-
-
-    // for (auto move: move_list) {
-    //     print_move(move);
-    //     printf("Score: %d\n\n", score_move(board, move));
-    // }
-    
-
-    // depth 6 node count for tricky_position should be 8031647685
-    //                                     currently is 8031712933
-    //Board bd = Board(position);
-
-    
-    //perft_correctness();
-    //time_driver();
-
-    // Searcher S;
-
-    // int move = S.negamax(board, 3);
-    // printf("move:\n");
-    // print_move(move);
-
-//     return play_graphical(argc, argv, fen, 15, 8);
-    
-// }
-
 
