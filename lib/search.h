@@ -67,6 +67,7 @@ struct Settings {
     void set_stopped_ptr(std::atomic<bool> *aStopped);
 };
 
+typedef std::array<std::array<std::array<short, 64>, 64>, 2> History;
 
 class Searcher {
   public:
@@ -86,7 +87,8 @@ class Searcher {
     int ply = -1;
 
     std::array<std::array<Move, MAX_PLY>, 2> killer_moves = {};
-    std::array<std::array<short, 64>, 12> history_moves = {};
+    //std::array<std::array<short, 64>, 12> history_moves = {};
+    History history_moves = {};
 
 
     bool follow_pv = false;

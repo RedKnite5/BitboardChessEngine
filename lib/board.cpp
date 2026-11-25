@@ -1029,6 +1029,63 @@ void generate_king_moves_black(const Board &board, std::vector<Move> &move_list)
 }
 
 
+Move findUserMoveUnambiguous(ShortMove move, const Board &board) {
+    int source = move.source;
+    int dest = move.dest;
+    int move_piece = 0;
+    int capture = 0;
+    int double_push = 0;
+    int enpassant = 0;
+    int castle = 0;
+
+    if (board.allPieces & (1ULL << move.dest)) {
+        capture = 1;
+    }
+
+    for (Piece piece=p; piece<=K; ++piece) {
+        if (board.bitboards[piece] & (1ULL << move.source)) {
+            move_piece = piece;
+        }
+    }
+
+    if (move_piece == P && dest == source + two_rows) {
+        double_push = 1;
+    }
+    if (move_piece == p && dest == source - two_rows) {
+        double_push = 1;
+    }
+
+    if ((move_piece == P || move_piece == p) && dest == board.enPassantSquare) {
+        enpassant = 1;
+        capture = 1;
+    }
+
+    if (move_piece == K) {
+        if (source == E1 && (dest == G1 || dest == C1)) {
+            castle = 1;
+        }
+    }
+
+    if (move_piece == k) {
+        if (source == E8 && (dest == G8 || dest == C8)) {
+            castle = 1;
+        }
+    }
+
+    return encode_move(
+        source,
+        dest,
+        move_piece,
+        piece_select(move.promotion, board.turn),
+        capture,
+        double_push,
+        enpassant,
+        castle
+    );
+}
+
+
+
 bool is_king_exposed(const Board &bd, bool side) {
     return is_square_attacked(
         bd,
@@ -1036,6 +1093,7 @@ bool is_king_exposed(const Board &bd, bool side) {
         !side
     );
 }
+
 
 
 void order_capture_first(std::vector<Move> &move_list) {

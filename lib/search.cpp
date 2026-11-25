@@ -186,9 +186,17 @@ constexpr int pv_index_calc(int ply) {
     return ply * (2 * MAX_PLY + 1 - ply) / 2;
 }
 
+// TODO: get this to actually be an improvement
+void history_gravity(History &history_moves, bool side, int from, int to, int bonus) {
+    const int MAX_HISTORY = 30*MOVE_SORTING_SCALE;
+    int clampedBonus = std::clamp(bonus, -MAX_HISTORY, MAX_HISTORY);
+    history_moves[side][from][to] += (clampedBonus
+        - history_moves[side][from][to] * abs(clampedBonus) / MAX_HISTORY);
+}
+
 int Searcher::score_move(const Board &board, Move move, Move tt_move) const {
     if (move == tt_move || (follow_pv && pv[ply] == move)) {
-        return 100000;
+        return 1024 * MOVE_SORTING_SCALE;
     }
 
     if (move.get_capture_flag()) {
@@ -199,7 +207,8 @@ int Searcher::score_move(const Board &board, Move move, Move tt_move) const {
         } else if (killer_moves[1][ply] == move) {
             return 32 * MOVE_SORTING_SCALE;
         } else {
-            return history_moves[move.get_move_piece()][move.get_move_target()];
+            //return history_moves[move.get_move_piece()][move.get_move_target()];
+            return history_moves[board.turn][move.get_move_source()][move.get_move_target()];
         }
     }
 
@@ -247,7 +256,6 @@ int Searcher::quiscence(Board &board, int alpha, int beta) {
     }
 
     nodes++;
-    ply++;
 
     auto [tt_score, tt_move] = tt.probe(board.hash_key, 0, alpha, beta);
     if (tt_score != INT32_MAX) {
@@ -403,6 +411,7 @@ int Searcher::negamax_rec(Board &board, int alpha, int beta, int depth) {
             }
         }
 
+
         if (score >= beta) {
             // fail high
             tt.set(board.hash_key, move, depth, beta, board.ply() - ply, AlphaBeta::Beta);
@@ -421,13 +430,16 @@ int Searcher::negamax_rec(Board &board, int alpha, int beta, int depth) {
 
         //printf("alpha check! score: %d alpha: %d depth:%d\n", score, alpha, depth);
 
+        // !fail low
         if (score > alpha) {
             hash_flag = AlphaBeta::Exact;
 
             if (!move.get_capture_flag()) {
-                int piece = move.get_move_piece();
+                //int piece = move.get_move_piece();
+                int source = move.get_move_source();
                 int target = move.get_move_target();
-                history_moves[piece][target] += depth;
+                //history_moves[piece][target] += depth;
+                history_gravity(history_moves, board.turn, source, target, depth);
             }
 
             alpha = score;
@@ -443,6 +455,15 @@ int Searcher::negamax_rec(Board &board, int alpha, int beta, int depth) {
                 MAX_PLY - ply - 1,
                 pv.begin() + pv_index + 1
             );
+        } else {
+            // fail low
+            if (!move.get_capture_flag()) {
+                //int piece = move.get_move_piece();
+                int source = move.get_move_source();
+                int target = move.get_move_target();
+                //history_moves[piece][target] += depth;
+                history_gravity(history_moves, board.turn, source, target, -10*depth);
+            }
         }
     }
 

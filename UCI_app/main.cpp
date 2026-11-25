@@ -53,8 +53,6 @@ void run_engine(Game &game, atomic<bool> *stopped) {
 }
 
 
-
-
 Move findUserMoveUnambiguous(int userSource, int userDest, int userProm, const std::vector<Move> &move_list) {
     for (auto move : move_list) {
         int source_sq = move.get_move_source();
@@ -330,18 +328,51 @@ void UCI_loop() {
     }
 }
 
-struct ShortMove {
-    Square source = A1;
-    Square dest = A1;
-    Piece promotion = p;
-};
+
+
+
+
+template<typename T>
+void print(T n) {
+    //printf("%ld", n);
+    std::cout << n;
+}
+
+template<typename T, size_t N>
+void print(const std::array<T, N> &arr) {
+    printf("{");
+    for (size_t i=0; i<N; i++) {
+        print(arr[i]);
+        if (i != N-1) {
+            printf(", ");
+        }
+    }
+    printf("}");
+}
 
 void search_test() {
     long long nodes = 0;
-    std::vector<Move> move_list;
     Game game = Game();
-    const int depth = 10;
+    const int depth = 9;
 
+    // 3 positions only
+    // total nodes: 14027325
+    // total nodes: 37988530
+    // total nodes: 17802615
+    // total nodes: 25438632
+    // total nodes: 36853162
+    // total nodes: 35103259
+    // total nodes: 22163544
+    // total nodes: 14027325
+    // total nodes: 14719149
+    // total nodes: 19666580
+
+    // 6 positions
+    // total nodes: 30281892  // gravity and malus
+    // total nodes: 24585486  // old normal history
+    // total nodes: 24585486  // 2x move_scaling
+    // total nodes: 24585486
+    // total nodes: 25091344
 
     std::vector<ShortMove> user_move_list = {{
         {E2, E4, p},
@@ -352,13 +383,50 @@ void search_test() {
     for (ShortMove shortMove : user_move_list) {
         game.S.negamax(game.board, depth);
         nodes += game.S.nodes;
-
-        generate_moves(game.board, move_list);
-        Move userMove = findUserMoveUnambiguous(shortMove.source, shortMove.dest, shortMove.promotion, move_list);
-
+        Move userMove = findUserMoveUnambiguous(shortMove, game.board);
         game.board.make_move(userMove);
+
+        //printf("history: %d %d %d\n", game.S.history_moves[p][F7], game.S.history_moves[P][F7], game.S.history_moves[R][A6]);
+        // print(game.S.history_moves);
+        // printf("\n");
         game.S.move_reset();
     }
+
+    game.S.negamax(game.board, depth);
+    nodes += game.S.nodes;
+
+    //printf("history: %d %d %d\n", game.S.history_moves[p][F7], game.S.history_moves[P][F7], game.S.history_moves[R][A6]);
+    // print(game.S.history_moves);
+    // printf("\n");
+
+    Game g2 = Game("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1");
+
+    user_move_list = {{
+        {D5, E6, p},
+        {B4, C3, p}
+    }};
+
+    for (ShortMove shortMove : user_move_list) {
+        g2.S.negamax(g2.board, depth);
+        nodes += g2.S.nodes;
+        Move userMove = findUserMoveUnambiguous(shortMove, g2.board);
+        g2.board.make_move(userMove);
+
+        // print(game.S.history_moves);
+        // printf("\n");
+        //printf("history: %d %d %d\n", g2.S.history_moves[p][F7], g2.S.history_moves[P][F7], g2.S.history_moves[R][A6]);
+        g2.S.move_reset();
+    }
+
+    Move m = g2.S.negamax(g2.board, depth);
+    nodes += g2.S.nodes;
+
+    //printf("history: %d %d %d\n", g2.S.history_moves[p][F7], g2.S.history_moves[P][F7], g2.S.history_moves[R][A6]);
+    // print(game.S.history_moves);
+    // printf("\n");
+
+    m.print_move();
+
 
     printf("total nodes: %lld\n", nodes);
 }
@@ -369,7 +437,7 @@ int main(int argc, char **argv) {
     search_test();
 
 
-    UCI_loop();
+    //UCI_loop();
 }
 
 

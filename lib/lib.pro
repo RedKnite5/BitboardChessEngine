@@ -13,6 +13,12 @@ QMAKE_CXXFLAGS_RELEASE += -O3 -flto=auto -fuse-linker-plugin -ffat-lto-objects
 QMAKE_CFLAGS_RELEASE   += -O3 -flto=auto -fuse-linker-plugin -ffat-lto-objects
 QMAKE_LFLAGS_RELEASE   += -O3 -flto=auto -fuse-linker-plugin
 
+QMAKE_CXXFLAGS_RELEASE -= -O2
+QMAKE_CFLAGS_RELEASE -= -O2
+QMAKE_LFLAGS_RELEASE -= -O2
+
+QMAKE_CXXFLAGS_RELEASE += -g
+
 RESOURCES += resources.qrc
 
 SOURCES += \

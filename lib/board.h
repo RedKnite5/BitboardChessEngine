@@ -171,6 +171,14 @@ struct IrreversableState {
     IrreversableState(const Board &board, Move move);
 };
 
+struct ShortMove {
+    Square source = A1;
+    Square dest = A1;
+    Piece promotion = p;
+};
+
+Move findUserMoveUnambiguous(ShortMove move, const Board &board);
+
 void print_move_list(const std::vector<Move> &move_list);
 
 
