@@ -195,9 +195,9 @@ void history_gravity(History &history_moves, bool side, int from, int to, int bo
 }
 
 int Searcher::score_move(const Board &board, Move move) const {
-    // if (move == tt_move || (follow_pv && pv[ply] == move)) {
-    //     return 1024 * MOVE_SORTING_SCALE;
-    // }
+    if (follow_pv && pv[ply] == move) {
+        return 1024 * MOVE_SORTING_SCALE;
+    }
 
     if (move.get_capture_flag()) {
         return mvv_lva(board, move);
@@ -235,6 +235,13 @@ Move Searcher::take_best_move(std::vector<Move> &move_list, const Board &board) 
     std::swap(*best_move, move_list.back());
     move_list.pop_back();
     return move;
+}
+
+Move pop_best(std::vector<std::pair<int, size_t>> &heap, const std::vector<Move> &move_list) {
+    std::ranges::pop_heap(heap);          // moves max to the back
+    auto [_, index] = heap.back();
+    heap.pop_back();
+    return move_list[index];
 }
 
 bool Searcher::check_following_pv(const std::vector<Move> &move_list) const {
@@ -390,72 +397,42 @@ int Searcher::negamax_rec(Board &board, int alpha, int beta, int depth) {
     //sort_moves(board, move_list, tt_move);
     //follow_pv = check_following_pv(move_list);
 
+    std::vector<std::pair<int, size_t>> heap;
+    bool made_heap = false;
     Move move;
 
-    if (move_list.empty()) {
-        move = Move(0);
-        //printf("move_list empty\n");
-    } else {
+    if (!move_list.empty()) {
         auto it = std::find(move_list.begin(), move_list.end(), tt_move);
-        if (it != move_list.end()) {
+        if (it == move_list.end()) {
+            heap.reserve(move_list.size());
+            for (size_t i=0; i < move_list.size(); ++i) {
+                heap.emplace_back(score_move(board, move_list[i]), i);
+            }
+
+            std::ranges::make_heap(heap);
+            made_heap = true;
+
+            move = pop_best(heap, move_list);
+        } else {
             move = tt_move;
-            follow_pv = tt_move == pv[ply];
             std::swap(*it, move_list.back());
             move_list.pop_back();
-            //printf("take tt move\n");
-        } else {
-            if (follow_pv) {
-                move = pv[ply];
-                it = std::find(move_list.begin(), move_list.end(), move);
-                if (it != move_list.end()) {
-                    std::swap(*it, move_list.back());
-                    move_list.pop_back();
-                    //printf("take pv move\n");
-                } else {
-                    move = take_best_move(move_list, board);
-                    //printf("take best move\n");
-                }
-            } else {
-                move = take_best_move(move_list, board);
-                //printf("take best move\n");
-            }
         }
     }
-
-    //move.print_move();
-    
 
     bool legal_moves = false;
     unsigned int pv_index = pv_index_calc(ply);
     int moves_searched = -1;
     int score;
 
-    while (move != Move(0)) {
-        //printf("loop start\n");
-        //Move move = move_list[i];
-
-
-        // if (board.ply() >= 5 && board.ply() <= 6) {
-        //     printf("negamax_rec move: ");
-        //     move.print_move();
-        //     printBoard(board);
-        // }
-        
-
+    while (!heap.empty()) {
         bool king_safe = board.make_move_safe(move, state_stack);
         if (!king_safe) {
-            move = take_best_move(move_list, board);
+            move = pop_best(heap, move_list);
             continue;
         }
         moves_searched++;
         legal_moves = true;
-
-        // if (board.ply() >= 5 && board.ply() <= 6) {
-        //     printf("negamax_rec safe move: ");
-        //     move.print_move();
-        //     printBoard(board);
-        //     printBitBoard(board.bitboards[B]);
-        // }
 
         score = 0;
         bool draw = check_3_fold_rep(board);
@@ -558,10 +535,17 @@ int Searcher::negamax_rec(Board &board, int alpha, int beta, int depth) {
             }
         }
 
-        // select next move
-        //printf("select next move\n");
-        move = take_best_move(move_list, board);
-        //printf("selected next move\n");
+        if (!made_heap) {
+            heap.reserve(move_list.size());
+            for (size_t i=0; i < move_list.size(); ++i) {
+                heap.emplace_back(score_move(board, move_list[i]), i);
+            }
+
+            std::ranges::make_heap(heap);
+            made_heap = true;
+        }
+
+        move = pop_best(heap, move_list);
     }
 
     ply--;
