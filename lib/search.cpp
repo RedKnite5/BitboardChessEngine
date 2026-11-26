@@ -10,7 +10,7 @@
 #include <algorithm>
 #include <utility>
 #include <vector>
-
+#include <ranges>
 #include <algorithm>
 
 #include "board.h"
@@ -194,10 +194,10 @@ void history_gravity(History &history_moves, bool side, int from, int to, int bo
         - history_moves[side][from][to] * abs(clampedBonus) / MAX_HISTORY);
 }
 
-int Searcher::score_move(const Board &board, Move move, Move tt_move) const {
-    if (move == tt_move || (follow_pv && pv[ply] == move)) {
-        return 1024 * MOVE_SORTING_SCALE;
-    }
+int Searcher::score_move(const Board &board, Move move) const {
+    // if (move == tt_move || (follow_pv && pv[ply] == move)) {
+    //     return 1024 * MOVE_SORTING_SCALE;
+    // }
 
     if (move.get_capture_flag()) {
         return mvv_lva(board, move);
@@ -215,8 +215,26 @@ int Searcher::score_move(const Board &board, Move move, Move tt_move) const {
     return 0;
 }
 
-void Searcher::sort_moves(const Board &board, std::vector<Move> &move_list, Move tt_move) const {
-    std::ranges::sort(move_list, {}, [this, &board, tt_move](Move move){ return -score_move(board, move, tt_move); });
+// void Searcher::sort_moves(const Board &board, std::vector<Move> &move_list, Move tt_move) const {
+//     std::ranges::sort(move_list, {}, [this, &board, tt_move](Move move){ return -score_move(board, move, tt_move); });
+// }
+
+Move Searcher::take_best_move(std::vector<Move> &move_list, const Board &board) const {
+    if (move_list.empty()) {
+        return Move(0);
+    }
+    auto best_move = std::ranges::max_element(
+        move_list.begin(),
+        move_list.end(),
+        {},
+        [this, &board = std::as_const(board)](Move m) -> int {
+            return score_move(board, m);
+        }
+    );
+    Move move = *best_move;
+    std::swap(*best_move, move_list.back());
+    move_list.pop_back();
+    return move;
 }
 
 bool Searcher::check_following_pv(const std::vector<Move> &move_list) const {
@@ -278,12 +296,32 @@ int Searcher::quiscence(Board &board, int alpha, int beta) {
 
     std::vector<Move> move_list;
     generate_capture_moves(board, move_list);
-    sort_moves(board, move_list, tt_move);
-    //follow_pv = check_following_pv(move_list);
 
-    for (Move move : move_list) {
+    //sort_moves(board, move_list, tt_move);
+
+    Move move;
+
+    if (move_list.empty()) {
+        move = Move(0);
+    } else {
+        auto it = std::find(move_list.begin(), move_list.end(), tt_move);
+        if (it != move_list.end()) {
+            move = tt_move;
+            std::swap(*it, move_list.back());
+            move_list.pop_back();
+        } else {
+            move = take_best_move(move_list, board);
+        }
+    }
+
+
+    while (move != Move(0)) {
+        // printBoard(board);
+        // move.print_move();
+
         bool king_safe = board.make_move_safe(move, state_stack);
         if (!king_safe) {
+            move = take_best_move(move_list, board);
             continue;
         }
 
@@ -306,6 +344,8 @@ int Searcher::quiscence(Board &board, int alpha, int beta) {
         if (score > alpha) {
             alpha = score;
         }
+
+        move = take_best_move(move_list, board);
     }
 
     return alpha;
@@ -347,23 +387,75 @@ int Searcher::negamax_rec(Board &board, int alpha, int beta, int depth) {
     }
 
     std::vector<Move> move_list = generate_moves(board);
-    sort_moves(board, move_list, tt_move);
-    follow_pv = check_following_pv(move_list);
+    //sort_moves(board, move_list, tt_move);
+    //follow_pv = check_following_pv(move_list);
+
+    Move move;
+
+    if (move_list.empty()) {
+        move = Move(0);
+        //printf("move_list empty\n");
+    } else {
+        auto it = std::find(move_list.begin(), move_list.end(), tt_move);
+        if (it != move_list.end()) {
+            move = tt_move;
+            follow_pv = tt_move == pv[ply];
+            std::swap(*it, move_list.back());
+            move_list.pop_back();
+            //printf("take tt move\n");
+        } else {
+            if (follow_pv) {
+                move = pv[ply];
+                it = std::find(move_list.begin(), move_list.end(), move);
+                if (it != move_list.end()) {
+                    std::swap(*it, move_list.back());
+                    move_list.pop_back();
+                    //printf("take pv move\n");
+                } else {
+                    move = take_best_move(move_list, board);
+                    //printf("take best move\n");
+                }
+            } else {
+                move = take_best_move(move_list, board);
+                //printf("take best move\n");
+            }
+        }
+    }
+
+    //move.print_move();
+    
 
     bool legal_moves = false;
     unsigned int pv_index = pv_index_calc(ply);
     int moves_searched = -1;
     int score;
 
-    for (size_t i=0; i<move_list.size(); ++i) {
-        Move move = move_list[i];
+    while (move != Move(0)) {
+        //printf("loop start\n");
+        //Move move = move_list[i];
+
+
+        // if (board.ply() >= 5 && board.ply() <= 6) {
+        //     printf("negamax_rec move: ");
+        //     move.print_move();
+        //     printBoard(board);
+        // }
+        
 
         bool king_safe = board.make_move_safe(move, state_stack);
         if (!king_safe) {
+            move = take_best_move(move_list, board);
             continue;
         }
         moves_searched++;
         legal_moves = true;
+
+        // if (board.ply() >= 5 && board.ply() <= 6) {
+        //     printf("negamax_rec safe move: ");
+        //     move.print_move();
+        //     printBoard(board);
+        //     printBitBoard(board.bitboards[B]);
+        // }
 
         score = 0;
         bool draw = check_3_fold_rep(board);
@@ -465,6 +557,11 @@ int Searcher::negamax_rec(Board &board, int alpha, int beta, int depth) {
                 history_gravity(history_moves, board.turn, source, target, -10*depth);
             }
         }
+
+        // select next move
+        //printf("select next move\n");
+        move = take_best_move(move_list, board);
+        //printf("selected next move\n");
     }
 
     ply--;
