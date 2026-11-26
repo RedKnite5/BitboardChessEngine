@@ -375,6 +375,8 @@ void search_test() {
     // total nodes: 25091344
     // total nodes: 28826838  // new lazy move sorting system
     // total nodes: 22928858  // move heap
+    // total nodes: 46661376  // move heap quiscence
+    // total nodes: 28484747  // move heap quiscence (fixed) backwards
 
     std::vector<ShortMove> user_move_list = {{
         {E2, E4, p},
