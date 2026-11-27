@@ -440,7 +440,6 @@ int main(int argc, char **argv) {
 
     //search_test();
 
-
     UCI_loop();
 }
 
@@ -460,13 +459,28 @@ c-chess-cli_linux -sprt elo1=10 -games 10 -concurrency 10 -log -each tc=20+.5 op
 
 
 c-chess-cli_linux -sprt -games 2 -log -each tc=20+.5 option."Move Overhead"=500 \
-    -engine option.UCI_LimitStrength=true option.UCI_Elo=1500 option.Threads=1 cmd=~/chess_utils/stockfish/stockfish-linux-x86-64-universal \
+    -engine option.UCI_LimitStrength=true option.UCI_Elo=1600 option.Threads=1 cmd=~/chess_utils/stockfish/stockfish-linux-x86-64-universal \
     -engine cmd=./UCI_app
 
 
 c-chess-cli_linux -sprt elo1=10 -games 500 -concurrency 10 -each tc=10+.5 \
     -engine name=pesto_aspiration cmd=./pesto_aspiration \
     -engine name=Pesto cmd=./pesto
+
+c-chess-cli_linux -sprt elo1=10 -games 500 -concurrency 10 -each tc=10+.5 \
+    -engine name=pesto_aspiration cmd=./pesto_aspiration \
+    -engine name=MoveHeap cmd=./MoveHeap
+
+//Score of pesto_aspiration vs MoveHeap: 3 - 44 - 10  [0.140] 57
+
+c-chess-cli_linux -sprt -games 500 -concurrency 10 -each tc=10+.5 option."Move Overhead"=100 \
+    -engine option.UCI_LimitStrength=true option.UCI_Elo=1600 option.Threads=1 cmd=~/chess_utils/stockfish/stockfish-linux-x86-64-universal \
+    -engine cmd=./MoveHeap
+
+
+
+//  position fen 8/8/p1K5/8/4k1Q1/8/3B4/8 b - - 0 115 moves e4d3 g4d1 d3e4 d1b3 e4f5 b3g8 f5f6 d2c1 f6f5 c1g5 f5g4 g8g7 g4f3 g5c1 f3e2 g7g3 e2d1 g3c3 d1e2 c1f4 e2f2 c3b2 f2f3 b2c1 f3e4 c1e3 e4f5 f4b8 f5g4 e3f4 g4h5 b8e5 h5g6 f4g4 g6f7 e5a1 f7e7 g4g8
+
 
 
 Score of base vs age: 3 - 4 - 13  [0.475] 20
