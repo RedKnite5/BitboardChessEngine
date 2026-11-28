@@ -97,7 +97,6 @@ class Searcher {
     Searcher() = default;
     Searcher(long long time);
 
-    Move take_best_move(std::vector<Move> &move_list, const Board &board) const;
     int score_move(const Board &board, Move move) const;
     void move_reset();
     bool check_following_pv(const std::vector<Move> &move_list) const;
