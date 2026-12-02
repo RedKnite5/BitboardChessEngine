@@ -414,7 +414,8 @@ int Searcher::negamax_rec(Board &board, int alpha, int beta, int depth) {
         legal_moves = true;
 
         score = 0;
-        bool draw = check_3_fold_rep(board);
+        // checkmate on the last possible move would count as a win and this misses it
+        bool draw = check_3_fold_rep(board) || board.halfMoveClock >= 100;
 
         if (!draw) {
             search_repititions.insert(board.hash_key);

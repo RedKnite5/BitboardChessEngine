@@ -365,12 +365,12 @@ void print_move_list(const std::vector<Move> &move_list) {
 }
 
 
-Board::Board() noexcept {
-    this->move = 0;
-    this->turn = WHITE;
-    this->castleFlags = Castle_wk | Castle_wq | Castle_bk | Castle_bq;
-    this->halfMoveClock = 0;  // 50 move rule
-    this->coloredPieces = {{0xFFFFULL << 48, 0xFFFFULL}};
+Board::Board() noexcept :
+        coloredPieces({{0xFFFFULL << 48, 0xFFFFULL}}),
+        move(0),
+        halfMoveClock(0), // 50 move rule
+        castleFlags(Castle_wk | Castle_wq | Castle_bk | Castle_bq),
+        turn(WHITE) {
     U64 whitePawns = 0xFF << 8;
     U64 whiteRooks = 1 | (1 << 7);
     U64 whiteKnights = (1 << 1) | (1 << 6);
@@ -1008,11 +1008,12 @@ Move findUserMoveUnambiguous(ShortMove move, const Board &board) {
         capture = 1;
     }
 
-    for (Piece piece=p; piece<=K; ++piece) {
-        if (board.bitboards[piece] & (1ULL << move.source)) {
-            move_piece = piece;
-        }
-    }
+    auto it = std::find_if(board.bitboards.cbegin(),
+        board.bitboards.cend(),
+        [move](U64 bitboard) {
+            return bitboard & (1ULL << move.source);
+    });
+    move_piece = *it;
 
     if (move_piece == P && dest == source + two_rows) {
         double_push = 1;
