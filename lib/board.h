@@ -73,6 +73,36 @@ constexpr int CASTLE_FLAG = 0x800000;
 struct Move {
     uint32_t m;
 
+    Move() = default;
+    constexpr explicit Move(uint32_t x) noexcept : m(x) {}
+    /*
+    Moves
+    0000 0000 0000 0000 0011 1111 Source square
+    0000 0000 0000 1111 1100 0000 Target square
+    0000 0000 1111 0000 0000 0000 Piece
+    0000 1111 0000 0000 0000 0000 Promotion Piece
+    0001 0000 0000 0000 0000 0000 Capture flag
+    0010 0000 0000 0000 0000 0000 Double push flag
+    0100 0000 0000 0000 0000 0000 Enpassant flag
+    1000 0000 0000 0000 0000 0000 Castle flag
+    */
+    constexpr Move(int source,
+            int target,
+            int piece,
+            int promotion,
+            int capture,
+            int double_push,
+            int enpassant,
+            int castle) noexcept : m(source
+            | (target << TARGET_SHIFT)
+            | (piece << PIECE_SHIFT)
+            | (promotion << PROMOTION_SHIFT)
+            | (capture << CAPTURE_SHIFT)
+            | (double_push << DOUBLE_SHIFT)
+            | (enpassant << ENPASSANT_SHIFT)
+            | (castle << CASTLE_SHIFT))
+        {}
+
     constexpr int get_move_source() const {
         const int source_mask = 0x3F;
         return m & source_mask;
@@ -109,10 +139,6 @@ struct Move {
         return m & CASTLE_FLAG;
     }
 
-    void print_move() const;
-    std::string format() const;
-    std::string format_uci() const;
-
     constexpr bool operator==(const Move &rhs) const {
         return m == rhs.m;
     }
@@ -125,8 +151,9 @@ struct Move {
         return bool(m);
     }
 
-    Move() = default;
-    constexpr explicit Move(uint32_t x) : m(x) {}
+    void print_move() const;
+    std::string format() const;
+    std::string format_uci() const;
 };
 
 struct IrreversableState;
@@ -144,7 +171,7 @@ class Board {
     // turn: true for white, false for black
     bool turn;
 
-    Board();
+    Board() noexcept;
 
     // Constructor to initialize from a FEN string
     Board(const char *str);
@@ -168,7 +195,7 @@ struct IrreversableState {
     Piece captured;
 
     IrreversableState() = default;
-    IrreversableState(const Board &board, Move move);
+    IrreversableState(const Board &board, Move move) noexcept;
 };
 
 struct ShortMove {

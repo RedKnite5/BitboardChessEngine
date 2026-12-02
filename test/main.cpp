@@ -61,7 +61,7 @@ void print_move_as_array(Move move) {
 
 template <std::size_t... I>
 Move call_encode(const std::array<char, 8> &ar, std::index_sequence<I...>) {
-    return encode_move(ar[I]...);
+    return Move(ar[I]...);
 }
 
 Move call_encode(const std::array<char, 8> &ar) {
@@ -548,7 +548,7 @@ void move_test(const char *start, Move move, const char *end) {
 
 TEST(MakeMove, MovePawn) {
     Board bd = Board();
-    Move move = encode_move(A2, A3, P, p, 0, 0, 0, 0);
+    Move move = Move(A2, A3, P, p, 0, 0, 0, 0);
     bd.make_move(move);
     Board correct_result = Board("rnbqkbnr/pppppppp/8/8/8/P7/1PPPPPPP/RNBQKBNR b KQkq - 0 1");
     EXPECT_EQ(bd, correct_result);
@@ -557,13 +557,13 @@ TEST(MakeMove, MovePawn) {
 
 TEST(MakeMove, MoveRook) {
     move_test("rnbqkbnr/1ppppppp/p7/8/8/P7/1PPPPPPP/RNBQKBNR w KQkq - 0 1",
-        encode_move(A1, A2, R, p, 0, 0, 0, 0),
+        Move(A1, A2, R, p, 0, 0, 0, 0),
         "rnbqkbnr/1ppppppp/p7/8/8/P7/RPPPPPPP/1NBQKBNR b Kkq - 0 1");
 }
 
 TEST(MakeMove, MoveKnight) {
     Board bd = Board();
-    Move move = encode_move(B1, C3, N, p, 0, 0, 0, 0);
+    Move move = Move(B1, C3, N, p, 0, 0, 0, 0);
     bd.make_move(move);
     Board correct_result = Board("rnbqkbnr/pppppppp/8/8/8/2N5/PPPPPPPP/R1BQKBNR b KQkq - 0 1");
     EXPECT_EQ(bd, correct_result);
@@ -572,31 +572,31 @@ TEST(MakeMove, MoveKnight) {
 
 TEST(MakeMove, MoveBishop) {
     move_test("rnbqkbnr/p1pppppp/1p6/8/8/1P6/P1PPPPPP/RNBQKBNR w KQkq - 0 1",
-        encode_move(C1, B2, B, p, 0, 0, 0, 0),
+        Move(C1, B2, B, p, 0, 0, 0, 0),
         "rnbqkbnr/p1pppppp/1p6/8/8/1P6/PBPPPPPP/RN1QKBNR b KQkq - 0 1");
 }
 
 TEST(MakeMove, MoveQueen) {
     move_test("rnbqkbnr/1ppppppp/p7/8/8/3P4/PPP1PPPP/RNBQKBNR w KQkq - 0 1",
-        encode_move(D1, D2, Q, p, 0, 0, 0, 0),
+        Move(D1, D2, Q, p, 0, 0, 0, 0),
         "rnbqkbnr/1ppppppp/p7/8/8/3P4/PPPQPPPP/RNB1KBNR b KQkq - 0 1");
 }
 
 TEST(MakeMove, MoveKing) {
     move_test("rnbqkbnr/1ppppppp/p7/8/8/4P3/PPPP1PPP/RNBQKBNR w KQkq - 0 1",
-        encode_move(E1, E2, K, p, 0, 0, 0, 0),
+        Move(E1, E2, K, p, 0, 0, 0, 0),
         "rnbqkbnr/1ppppppp/p7/8/8/4P3/PPPPKPPP/RNBQ1BNR b kq - 0 1");
 }
 
 TEST(MakeMove, MoveBlackPawn) {
     move_test("rnbqkbnr/pppppppp/8/8/8/3P4/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
-        encode_move(D7, D6, p, p, 0, 0, 0, 0),
+        Move(D7, D6, p, p, 0, 0, 0, 0),
         "rnbqkbnr/ppp1pppp/3p4/8/8/3P4/PPP1PPPP/RNBQKBNR w KQkq - 0 1");
 }
 
 TEST(MakeMove, MoveDoublePush) {
     Board bd = Board();
-    Move move = encode_move(A2, A4, P, p, 0, 1, 0, 0);
+    Move move = Move(A2, A4, P, p, 0, 1, 0, 0);
     bd.make_move(move);
     Board correct_result = Board("rnbqkbnr/pppppppp/8/8/P7/8/1PPPPPPP/RNBQKBNR b KQkq a3 0 1");
     EXPECT_EQ(bd, correct_result);
@@ -605,115 +605,115 @@ TEST(MakeMove, MoveDoublePush) {
 
 TEST(MakeMove, MovePawnCapture) {
     move_test("rnbqkb1r/pppppppp/8/8/4n3/3P3P/PPP1PPP1/RNBQKBNR w KQkq - 0 1",
-        encode_move(D3, E4, P, p, 1, 0, 0, 0),
+        Move(D3, E4, P, p, 1, 0, 0, 0),
         "rnbqkb1r/pppppppp/8/8/4P3/7P/PPP1PPP1/RNBQKBNR b KQkq - 0 1");
 }
 
 TEST(MakeMove, MoveEnPassant) {
     move_test("rnbqkbnr/p1pppppp/8/8/Pp6/6PP/1PPPPP2/RNBQKBNR b KQkq a3 0 1",
-        encode_move(B4, A3, p, p, 1, 0, 1, 0),
+        Move(B4, A3, p, p, 1, 0, 1, 0),
         "rnbqkbnr/p1pppppp/8/8/8/p5PP/1PPPPP2/RNBQKBNR w KQkq - 0 1");
 }
 
 TEST(MakeMove, MoveEnPassant2) {
     move_test("rnbqkbnr/ppp1pppp/8/8/3pP3/6PP/PPPP1P2/RNBQKBNR b KQkq e3 0 1",
-        encode_move(D4, E3, p, p, 1, 0, 1, 0),
+        Move(D4, E3, p, p, 1, 0, 1, 0),
         "rnbqkbnr/ppp1pppp/8/8/8/4p1PP/PPPP1P2/RNBQKBNR w KQkq - 0 1");
 }
 
 TEST(MakeMove, MoveWhiteEnPassant) {
     move_test("rnbqkbnr/p1ppppp1/7p/Pp6/8/8/1PPPPPPP/RNBQKBNR w KQkq b6 0 1",
-        encode_move(A5, B6, P, P, 1, 0, 1, 0),
+        Move(A5, B6, P, P, 1, 0, 1, 0),
         "rnbqkbnr/p1ppppp1/1P5p/8/8/8/1PPPPPPP/RNBQKBNR b KQkq - 0 1");
 }
 
 TEST(MakeMove, MoveIgnoreEnPassant) {
     move_test("rnbqkbnr/p1pppppp/8/8/Pp6/6PP/1PPPPP2/RNBQKBNR b KQkq a3 0 1",
-        encode_move(C7, C6, p, p, 0, 0, 0, 0),
+        Move(C7, C6, p, p, 0, 0, 0, 0),
         "rnbqkbnr/p2ppppp/2p5/8/Pp6/6PP/1PPPPP2/RNBQKBNR w KQkq - 0 1");
 }
 
 TEST(MakeMove, MoveCastleKingSide) {
     move_test("rnbqkbnr/3ppppp/ppp5/8/8/4PN2/PPPPBPPP/RNBQK2R w KQkq - 0 1",
-        encode_move(E1, G1, K, p, 0, 0, 0, 1),
+        Move(E1, G1, K, p, 0, 0, 0, 1),
         "rnbqkbnr/3ppppp/ppp5/8/8/4PN2/PPPPBPPP/RNBQ1RK1 b kq - 0 1");
 }
 
 TEST(MakeMove, MoveCastleQueenSide) {
     move_test("rnbqkbnr/3ppppp/ppp5/8/8/2NPB3/PPPQPPPP/R3KBNR w KQkq - 0 1",
-        encode_move(E1, C1, K, p, 0, 0, 0, 1),
+        Move(E1, C1, K, p, 0, 0, 0, 1),
         "rnbqkbnr/3ppppp/ppp5/8/8/2NPB3/PPPQPPPP/2KR1BNR b kq - 0 1");
 }
 
 TEST(MakeMove, MoveCastleBlackKingSide) {
     move_test("rnbqk2r/ppppbppp/4pn2/8/8/PPPP4/4PPPP/RNBQKBNR b KQkq - 0 1",
-        encode_move(E8, G8, k, p, 0, 0, 0, 1),
+        Move(E8, G8, k, p, 0, 0, 0, 1),
         "rnbq1rk1/ppppbppp/4pn2/8/8/PPPP4/4PPPP/RNBQKBNR w KQ - 0 1");
 }
 
 TEST(MakeMove, MoveCastleBlackQueenSide) {
     move_test("r3kbnr/ppp1pppp/2nqb3/3p4/8/PPPP4/4PPPP/RNBQKBNR b KQkq - 0 1",
-        encode_move(E8, C8, k, p, 0, 0, 0, 1),
+        Move(E8, C8, k, p, 0, 0, 0, 1),
         "2kr1bnr/ppp1pppp/2nqb3/3p4/8/PPPP4/4PPPP/RNBQKBNR w KQ - 0 1");
 }
 
 TEST(MakeMove, MoveWhitePromotionQueen) {
     move_test("rnbqkb1r/ppppppPp/5n2/8/8/8/PPPPPPP1/RNBQKBNR w KQkq - 0 1",
-        encode_move(G7, G8, P, Q, 0, 0, 0, 0),
+        Move(G7, G8, P, Q, 0, 0, 0, 0),
         "rnbqkbQr/pppppp1p/5n2/8/8/8/PPPPPPP1/RNBQKBNR b KQkq - 0 1");
 }
 
 TEST(MakeMove, MoveWhitePromotionRook) {
     move_test("rnbqkb1r/ppppppPp/5n2/8/8/8/PPPPPPP1/RNBQKBNR w KQkq - 0 1",
-        encode_move(G7, G8, P, R, 0, 0, 0, 0),
+        Move(G7, G8, P, R, 0, 0, 0, 0),
         "rnbqkbRr/pppppp1p/5n2/8/8/8/PPPPPPP1/RNBQKBNR b KQkq - 0 1");
 }
 
 TEST(MakeMove, MoveWhitePromotionBishop) {
     move_test("rnbqkb1r/ppppppPp/5n2/8/8/8/PPPPPPP1/RNBQKBNR w KQkq - 0 1",
-        encode_move(G7, G8, P, B, 0, 0, 0, 0),
+        Move(G7, G8, P, B, 0, 0, 0, 0),
         "rnbqkbBr/pppppp1p/5n2/8/8/8/PPPPPPP1/RNBQKBNR b KQkq - 0 1");
 }
 
 TEST(MakeMove, MoveWhitePromotionKnight) {
     move_test("rnbqkb1r/ppppppPp/5n2/8/8/8/PPPPPPP1/RNBQKBNR w KQkq - 0 1",
-        encode_move(G7, G8, P, N, 0, 0, 0, 0),
+        Move(G7, G8, P, N, 0, 0, 0, 0),
         "rnbqkbNr/pppppp1p/5n2/8/8/8/PPPPPPP1/RNBQKBNR b KQkq - 0 1");
 }
 
 TEST(MakeMove, MoveBlackPromotionQueen) {
     move_test("rnbqkbnr/1ppppppp/8/8/8/2NPPP2/PpP3PP/R1BQKBNR b KQkq - 0 1",
-        encode_move(B2, B1, p, q, 0, 0, 0, 0),
+        Move(B2, B1, p, q, 0, 0, 0, 0),
         "rnbqkbnr/1ppppppp/8/8/8/2NPPP2/P1P3PP/RqBQKBNR w KQkq - 0 1");
 }
 
 TEST(MakeMove, MoveBlackPromotionRook) {
     move_test("rnbqkbnr/1ppppppp/8/8/8/2NPPP2/PpP3PP/R1BQKBNR b KQkq - 0 1",
-        encode_move(B2, B1, p, r, 0, 0, 0, 0),
+        Move(B2, B1, p, r, 0, 0, 0, 0),
         "rnbqkbnr/1ppppppp/8/8/8/2NPPP2/P1P3PP/RrBQKBNR w KQkq - 0 1");
 }
 
 TEST(MakeMove, MoveBlackPromotionBishop) {
     move_test("rnbqkbnr/1ppppppp/8/8/8/2NPPP2/PpP3PP/R1BQKBNR b KQkq - 0 1",
-        encode_move(B2, B1, p, b, 0, 0, 0, 0),
+        Move(B2, B1, p, b, 0, 0, 0, 0),
         "rnbqkbnr/1ppppppp/8/8/8/2NPPP2/P1P3PP/RbBQKBNR w KQkq - 0 1");
 }
 
 TEST(MakeMove, MoveBlackPromotionKnight) {
     move_test("rnbqkbnr/1ppppppp/8/8/8/2NPPP2/PpP3PP/R1BQKBNR b KQkq - 0 1",
-        encode_move(B2, B1, p, n, 0, 0, 0, 0),
+        Move(B2, B1, p, n, 0, 0, 0, 0),
         "rnbqkbnr/1ppppppp/8/8/8/2NPPP2/P1P3PP/RnBQKBNR w KQkq - 0 1");
 }
 
 TEST(MakeMove, MoveWhiteCapturePromotionQueen) {
     move_test("rnbqkbnr/ppppppP1/8/8/7p/8/PPPPPPP1/RNBQKBNR w KQkq - 0 1",
-        encode_move(G7, H8, P, Q, 1, 0, 0, 0),
+        Move(G7, H8, P, Q, 1, 0, 0, 0),
         "rnbqkbnQ/pppppp2/8/8/7p/8/PPPPPPP1/RNBQKBNR b KQq - 0 1");
 }
 
 TEST(MakeMove, MoveBlackCapturePromotionQueen) {
     move_test("rnbqkbnr/pppppp1p/8/8/8/5R2/PPPPPPPp/RNBQKBN1 b Qkq - 0 1",
-        encode_move(H2, G1, p, q, 1, 0, 0, 0),
+        Move(H2, G1, p, q, 1, 0, 0, 0),
         "rnbqkbnr/pppppp1p/8/8/8/5R2/PPPPPPP1/RNBQKBq1 w Qkq - 0 1");
 }
 
@@ -729,127 +729,127 @@ void unmove_test(const char *start, Move move) {
 
 TEST(UnmakeMove, WhitePawnPush) {
     unmove_test("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-        encode_move(A2, A3, P, p, 0, 0, 0, 0));
+        Move(A2, A3, P, p, 0, 0, 0, 0));
 }
 
 TEST(UnmakeMove, WhitePawnDoublePush) {
     unmove_test("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-        encode_move(A2, A4, P, p, 0, 1, 0, 0));
+        Move(A2, A4, P, p, 0, 1, 0, 0));
 }
 
 TEST(UnmakeMove, WhiteKnight) {
     unmove_test("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-        encode_move(B1, C3, N, p, 0, 0, 0, 0));
+        Move(B1, C3, N, p, 0, 0, 0, 0));
 }
 
 TEST(UnmakeMove, BlackPawnPush) {
     unmove_test("rnbqkbnr/pppppppp/8/8/8/P7/1PPPPPPP/RNBQKBNR b KQkq - 0 1",
-        encode_move(A7, A6, p, p, 0, 0, 0, 0));
+        Move(A7, A6, p, p, 0, 0, 0, 0));
 }
 
 TEST(UnmakeMove, BlackDoublePawnPush) {
     unmove_test("rnbqkbnr/pppppppp/8/8/8/P7/1PPPPPPP/RNBQKBNR b KQkq - 0 1",
-        encode_move(A7, A5, p, p, 0, 1, 0, 0));
+        Move(A7, A5, p, p, 0, 1, 0, 0));
 }
 
 TEST(UnmakeMove, BlackKnight) {
     unmove_test("rnbqkbnr/pppppppp/8/8/8/P7/1PPPPPPP/RNBQKBNR b KQkq - 0 1",
-        encode_move(B8, A6, n, p, 0, 0, 0, 0));
+        Move(B8, A6, n, p, 0, 0, 0, 0));
 }
 
 TEST(UnmakeMove, WhiteCastleKingSide) {
     unmove_test("rnbqk2r/pppp1ppp/3b1n2/4p3/8/3BPN2/PPPP1PPP/RNBQK2R w KQkq - 0 1",
-        encode_move(E1, G1, K, p, 0, 0, 0, 1));
+        Move(E1, G1, K, p, 0, 0, 0, 1));
 }
 
 TEST(UnmakeMove, WhiteBishop) {
     unmove_test("rnbqk2r/pppp1ppp/3b1n2/4p3/8/3BPN2/PPPP1PPP/RNBQK2R w KQkq - 0 1",
-        encode_move(E3, G6, B, p, 0, 0, 0, 0));
+        Move(E3, G6, B, p, 0, 0, 0, 0));
 }
 
 TEST(UnmakeMove, WhiteBishopCapture) {
     unmove_test("rnbqk2r/pppp1ppp/3b1n2/4p3/8/3BPN2/PPPP1PPP/RNBQK2R w KQkq - 0 1",
-        encode_move(E3, H7, B, p, 1, 0, 0, 0));
+        Move(E3, H7, B, p, 1, 0, 0, 0));
 }
 
 TEST(UnmakeMove, BlackBishop) {
     unmove_test("rnbqk2r/pppp1ppp/B7/4p3/1b4nP/4PN2/PPPPKPP1/RNBQ3R b kq h3 0 1",
-        encode_move(B4, C3, b, p, 0, 0, 0, 0));
+        Move(B4, C3, b, p, 0, 0, 0, 0));
 }
 
 TEST(UnmakeMove, BlackBishopCapture) {
     unmove_test("rnbqk2r/pppp1ppp/B7/4p3/1b4nP/4PN2/PPPPKPP1/RNBQ3R b kq h3 0 1",
-        encode_move(B4, D2, b, p, 1, 0, 0, 0));
+        Move(B4, D2, b, p, 1, 0, 0, 0));
 }
 
 TEST(UnmakeMove, BlackCastleKingSide) {
     unmove_test("rnbqk2r/pppp1ppp/B7/4p3/1b4nP/4PN2/PPPPKPP1/RNBQ3R b kq h3 0 1",
-        encode_move(E8, G8, k, p, 0, 0, 0, 1));
+        Move(E8, G8, k, p, 0, 0, 0, 1));
 }
 
 TEST(UnmakeMove, BlackPawnCapture) {
     unmove_test("rnbqk2r/pppp1ppp/B7/4p3/1b4nP/4PN2/PPPPKPP1/RNBQ3R b kq h3 0 1",
-        encode_move(B7, A6, p, p, 1, 0, 0, 0));
+        Move(B7, A6, p, p, 1, 0, 0, 0));
 }
 
 TEST(UnmakeMove, WhiteEnpassant) {
     unmove_test("rnbqk2r/pp1p1p1p/B1p5/4p1pP/1b4n1/4PN2/PPPPKPP1/RNBQ3R w kq g6 0 1",
-       encode_move(H5, G6, P, p, 1, 0, 1, 0));
+       Move(H5, G6, P, p, 1, 0, 1, 0));
 }
 
 TEST(UnmakeMove, WhiteIgnoreEnpassant) {
     unmove_test("rnbqk2r/pp1p1p1p/B1p5/4p1pP/1b4n1/4PN2/PPPPKPP1/RNBQ3R w kq - 0 1",
-        encode_move(E2, F1, K, p, 0, 0, 0, 0));
+        Move(E2, F1, K, p, 0, 0, 0, 0));
 }
 
 TEST(UnmakeMove, WhitePromotionQueen) {
     unmove_test("rnbqk2r/pppp1pP1/B7/7p/1b2p1n1/4PN2/PPPPKPP1/RNBQ3R w kq - 0 1",
-        encode_move(G7, G8, P, Q, 0, 0, 0, 0));
+        Move(G7, G8, P, Q, 0, 0, 0, 0));
 }
 
 TEST(UnmakeMove, WhitePromotionRook) {
     unmove_test("rnbqk2r/pppp1pP1/B7/7p/1b2p1n1/4PN2/PPPPKPP1/RNBQ3R w kq - 0 1",
-        encode_move(G7, G8, P, R, 0, 0, 0, 0));
+        Move(G7, G8, P, R, 0, 0, 0, 0));
 }
 
 TEST(UnmakeMove, WhiteCapturePromotionQueen) {
     unmove_test("rnbqk2r/pppp1pP1/B7/7p/1b2p1n1/4PN2/PPPPKPP1/RNBQ3R w kq - 0 1",
-        encode_move(G7, H8, P, Q, 1, 0, 0, 0));
+        Move(G7, H8, P, Q, 1, 0, 0, 0));
 }
 
 TEST(UnmakeMove, WhiteCapturePromotionRook) {
     unmove_test("rnbqk2r/pppp1pP1/B7/7p/1b2p1n1/4PN2/PPPPKPP1/RNBQ3R w kq - 0 1",
-        encode_move(G7, H8, P, R, 1, 0, 0, 0));
+        Move(G7, H8, P, R, 1, 0, 0, 0));
 }
 
 TEST(UnmakeMove, BlackKnightCapture) {
     unmove_test("rnbqk2r/pppp1ppp/B7/4p3/1b4nP/4PN2/PPPPKPP1/RNBQ3R b kq h3 0 1",
-        encode_move(G4, F2, n, p, 1, 0, 0, 0));
+        Move(G4, F2, n, p, 1, 0, 0, 0));
 }
 
 TEST(UnmakeMove, BlackKnightCapture2) {
     unmove_test("rnbqk2r/pppp1ppp/B7/4p3/1b4nP/4PN2/PPPPKPP1/RNBQ3R b kq - 0 1",
-        encode_move(G4, E3, n, p, 1, 0, 0, 0));
+        Move(G4, E3, n, p, 1, 0, 0, 0));
 }
 
 TEST(UnmakeMove, BlackKnightCheck) {
     unmove_test("rnbqk2r/pppp1ppp/B7/8/1b2p1nP/4PN2/PPPP1PP1/RNBQ1K1R b kq - 0 1",
-        encode_move(G4, H2, n, p, 0, 0, 0, 0));
+        Move(G4, H2, n, p, 0, 0, 0, 0));
 }
 
 TEST(UnmakeMove, BlackKnightCheckCapture) {
     unmove_test("rnbqk2r/pppp1ppp/B7/8/1b2p1nP/4PN2/PPPP1PP1/RNBQ1K1R b kq - 0 1",
-        encode_move(G4, E3, n, p, 1, 0, 0, 0));
+        Move(G4, E3, n, p, 1, 0, 0, 0));
 }
 
 TEST(UnmakeMove, BlackKnightMove2) {
     unmove_test("rnbqk2r/pppp1ppp/B7/8/1b2p1nP/4PN2/PPPP1PP1/RNBQ1K1R b kq - 0 1",
-        encode_move(G4, F6, n, p, 0, 0, 0, 0));
+        Move(G4, F6, n, p, 0, 0, 0, 0));
 }
 
 TEST(UnmakeMove, BlackKnightCheckmate) {
     unmove_test("rnbqr1k1/p1pp1ppp/Bp6/8/1b2p1nP/4PR2/PPPPNPP1/R1B1QKN1 b - - 0 1",
-        encode_move(G4, H2, n, p, 0, 0, 0, 0));
+        Move(G4, H2, n, p, 0, 0, 0, 0));
 }
 
 

@@ -67,6 +67,13 @@ struct Settings {
     void set_stopped_ptr(std::atomic<bool> *aStopped);
 };
 
+struct HeapInfo {
+    std::vector<std::pair<int, size_t>> heap;
+    Move move;
+    bool made_heap;
+};
+
+typedef std::vector<std::pair<int, size_t>> MoveHeap;
 typedef std::array<std::array<std::array<short, 64>, 64>, 2> History;
 
 class Searcher {
@@ -101,6 +108,8 @@ class Searcher {
     void move_reset();
     bool check_following_pv(const std::vector<Move> &move_list) const;
     bool check_3_fold_rep(const Board &board) const;
+    void init_heap_only(MoveHeap &heap, std::vector<Move> &move_list, const Board &board) const;
+    HeapInfo init_move_heap(std::vector<Move> &move_list, Move tt_move, const Board &board) const;
 
     int null_move_pruning(Board &board, int depth, int beta);
 

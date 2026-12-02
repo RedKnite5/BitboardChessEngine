@@ -214,7 +214,7 @@ int Searcher::score_move(const Board &board, Move move) const {
     return 0;
 }
 
-Move pop_best(std::vector<std::pair<int, size_t>> &heap, const std::vector<Move> &move_list) {
+Move pop_best(MoveHeap &heap, const std::vector<Move> &move_list) {
     // moves max to the back
     std::ranges::pop_heap(heap);
     auto [_, index] = heap.back();
@@ -222,12 +222,40 @@ Move pop_best(std::vector<std::pair<int, size_t>> &heap, const std::vector<Move>
     return move_list[index];
 }
 
-Move safe_pop_best(std::vector<std::pair<int, size_t>> &heap, const std::vector<Move> &move_list) {
+Move safe_pop_best(MoveHeap &heap, const std::vector<Move> &move_list) {
     if (heap.empty()) {
         return Move(0);
     } else {
         return pop_best(heap, move_list);
     }
+}
+
+void Searcher::init_heap_only(MoveHeap &heap, std::vector<Move> &move_list, const Board &board) const {
+    heap.reserve(move_list.size());
+    for (size_t i=0; i < move_list.size(); ++i) {
+        heap.emplace_back(score_move(board, move_list[i]), i);
+    }
+
+    std::ranges::make_heap(heap);
+}
+
+HeapInfo Searcher::init_move_heap(std::vector<Move> &move_list, Move tt_move, const Board &board) const {
+    MoveHeap heap;
+    if (!move_list.empty()) {
+        auto it = std::find(move_list.begin(), move_list.end(), tt_move);
+        if (it == move_list.end()) {
+            init_heap_only(heap, move_list, board);
+
+            Move move = pop_best(heap, move_list);
+            return HeapInfo(heap, move, true);
+        } else {
+            std::swap(*it, move_list.back());
+            move_list.pop_back();
+            return HeapInfo(heap, tt_move, false);
+        }
+    }
+    
+    return HeapInfo(heap, Move(0), false);
 }
 
 bool Searcher::check_following_pv(const std::vector<Move> &move_list) const {
@@ -248,7 +276,7 @@ bool Searcher::check_3_fold_rep(const Board &board) const {
 
 int Searcher::null_move_pruning(Board &board, int depth, int beta) {
     if (depth >= 4 && !is_king_exposed(board, board.turn) && !null_moved) {
-        state_stack.push_back(IrreversableState(board, Move(0)));
+        state_stack.emplace_back(board, Move(0));
         make_null_move(board);
         null_moved = true;
         int score = -negamax_rec(board, -beta, -beta + 1, depth-1-2);
@@ -289,29 +317,7 @@ int Searcher::quiscence(Board &board, int alpha, int beta) {
 
     std::vector<Move> move_list;
     generate_capture_moves(board, move_list);
-
-    std::vector<std::pair<int, size_t>> heap;
-    bool made_heap = false;
-    Move move = Move(0);
-
-    if (!move_list.empty()) {
-        auto it = std::find(move_list.begin(), move_list.end(), tt_move);
-        if (it == move_list.end()) {
-            heap.reserve(move_list.size());
-            for (size_t i=move_list.size()-1; i < move_list.size(); --i) {
-                heap.emplace_back(mvv_lva(board, move_list[i]), i);
-            }
-
-            std::ranges::make_heap(heap);
-            made_heap = true;
-
-            move = pop_best(heap, move_list);
-        } else {
-            move = tt_move;
-            std::swap(*it, move_list.back());
-            move_list.pop_back();
-        }
-    }
+    auto [heap, move, made_heap] = init_move_heap(move_list, tt_move, board);
 
     while (move != Move(0)) {
         bool king_safe = board.make_move_safe(move, state_stack);
@@ -343,6 +349,7 @@ int Searcher::quiscence(Board &board, int alpha, int beta) {
         if (!made_heap) {
             heap.reserve(move_list.size());
             for (size_t i=0; i < move_list.size(); ++i) {
+                // only need mvv_lva for q-search
                 heap.emplace_back(mvv_lva(board, move_list[i]), i);
             }
 
@@ -391,29 +398,7 @@ int Searcher::negamax_rec(Board &board, int alpha, int beta, int depth) {
     }
 
     std::vector<Move> move_list = generate_moves(board);
-
-    std::vector<std::pair<int, size_t>> heap;
-    bool made_heap = false;
-    Move move = Move(0);
-
-    if (!move_list.empty()) {
-        auto it = std::find(move_list.begin(), move_list.end(), tt_move);
-        if (it == move_list.end()) {
-            heap.reserve(move_list.size());
-            for (size_t i=0; i < move_list.size(); ++i) {
-                heap.emplace_back(score_move(board, move_list[i]), i);
-            }
-
-            std::ranges::make_heap(heap);
-            made_heap = true;
-
-            move = pop_best(heap, move_list);
-        } else {
-            move = tt_move;
-            std::swap(*it, move_list.back());
-            move_list.pop_back();
-        }
-    }
+    auto [heap, move, made_heap] = init_move_heap(move_list, tt_move, board);
 
     bool legal_moves = false;
     unsigned int pv_index = pv_index_calc(ply);
@@ -475,22 +460,6 @@ int Searcher::negamax_rec(Board &board, int alpha, int beta, int depth) {
             }
         }
 
-        if (score >= beta) {
-            // fail high
-            tt.set(board.hash_key, move, depth, beta, board.ply() - ply, AlphaBeta::Beta);
-
-            if (!move.get_capture_flag()) {
-                killer_moves[1][ply] = killer_moves[0][ply];
-                killer_moves[0][ply] = move;
-            }
-
-            // measure cutoffs for testing purposes
-            //cutoffs[std::min(i, cutoffs.size()-1)]++;
-
-            ply--;
-            return beta;
-        }
-
         //printf("alpha check! score: %d alpha: %d depth:%d\n", score, alpha, depth);
 
         // !fail low
@@ -501,6 +470,22 @@ int Searcher::negamax_rec(Board &board, int alpha, int beta, int depth) {
                 int source = move.get_move_source();
                 int target = move.get_move_target();
                 history_gravity(history_moves, board.turn, source, target, depth);
+            }
+
+            if (score >= beta) {
+                // fail high
+                tt.set(board.hash_key, move, depth, beta, board.ply() - ply, AlphaBeta::Beta);
+
+                if (!move.get_capture_flag()) {
+                    killer_moves[1][ply] = killer_moves[0][ply];
+                    killer_moves[0][ply] = move;
+                }
+
+                // measure cutoffs for testing purposes
+                //cutoffs[std::min(i, cutoffs.size()-1)]++;
+
+                ply--;
+                return beta;
             }
 
             alpha = score;
@@ -526,12 +511,7 @@ int Searcher::negamax_rec(Board &board, int alpha, int beta, int depth) {
         }
 
         if (!made_heap) {
-            heap.reserve(move_list.size());
-            for (size_t i=0; i < move_list.size(); ++i) {
-                heap.emplace_back(score_move(board, move_list[i]), i);
-            }
-
-            std::ranges::make_heap(heap);
+            init_heap_only(heap, move_list, board);
             made_heap = true;
         }
 
