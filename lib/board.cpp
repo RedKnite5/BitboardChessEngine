@@ -782,13 +782,13 @@ void generate_pawn_moves(const Board &board, std::vector<Move> &move_list) {
             if (not_promoting) {
                 //                               Enpassant FLag
                 int enpassant_flag = (board.enPassantSquare == target_sq) << ENPASSANT_SHIFT;
-                move_list.push_back(Move(cur_move | enpassant_flag));
+                move_list.emplace_back(cur_move | enpassant_flag);
             } else {
                 //                               Promotion
-                move_list.push_back(Move(cur_move | (piece_select(q, Color) << PROMOTION_SHIFT)));
-                move_list.push_back(Move(cur_move | (piece_select(b, Color) << PROMOTION_SHIFT)));
-                move_list.push_back(Move(cur_move | (piece_select(n, Color) << PROMOTION_SHIFT)));
-                move_list.push_back(Move(cur_move | (piece_select(r, Color) << PROMOTION_SHIFT)));
+                move_list.emplace_back(cur_move | (piece_select(q, Color) << PROMOTION_SHIFT));
+                move_list.emplace_back(cur_move | (piece_select(b, Color) << PROMOTION_SHIFT));
+                move_list.emplace_back(cur_move | (piece_select(n, Color) << PROMOTION_SHIFT));
+                move_list.emplace_back(cur_move | (piece_select(r, Color) << PROMOTION_SHIFT));
             }
 
             attacks ^= 1ULL << target_sq;
@@ -807,13 +807,13 @@ void generate_pawn_moves(const Board &board, std::vector<Move> &move_list) {
                     cur_move |= ((target_sq == source_sq - 16) << DOUBLE_SHIFT);
                 }
                 
-                move_list.push_back(Move(cur_move));
+                move_list.emplace_back(cur_move);
             } else {
                 //                               Promotion
-                move_list.push_back(Move(cur_move | (piece_select(q, Color) << PROMOTION_SHIFT)));
-                move_list.push_back(Move(cur_move | (piece_select(b, Color) << PROMOTION_SHIFT)));
-                move_list.push_back(Move(cur_move | (piece_select(n, Color) << PROMOTION_SHIFT)));
-                move_list.push_back(Move(cur_move | (piece_select(r, Color) << PROMOTION_SHIFT)));
+                move_list.emplace_back(cur_move | (piece_select(q, Color) << PROMOTION_SHIFT));
+                move_list.emplace_back(cur_move | (piece_select(b, Color) << PROMOTION_SHIFT));
+                move_list.emplace_back(cur_move | (piece_select(n, Color) << PROMOTION_SHIFT));
+                move_list.emplace_back(cur_move | (piece_select(r, Color) << PROMOTION_SHIFT));
             }
 
             pushes ^= (1ULL << target_sq);
@@ -838,8 +838,7 @@ void generate_knight_moves(const Board &board, std::vector<Move> &move_list) {
             int target_sq = get_lsb_index(attacks);
 
             bool capture_flag = (board.coloredPieces[!Color] >> target_sq) & 1ULL;
-            Move move = Move(source_sq, target_sq, piece, p, capture_flag, 0, 0, 0);
-            move_list.push_back(move);
+            move_list.emplace_back(source_sq, target_sq, piece, p, capture_flag, 0, 0, 0);
 
             attacks ^= 1ULL << target_sq;
         }
@@ -862,8 +861,7 @@ void generate_bishop_moves(const Board &board, std::vector<Move> &move_list) {
             int target_sq = get_lsb_index(attacks);
 
             bool capture_flag = (board.coloredPieces[!Color] >> target_sq) & 1ULL;
-            Move move = Move(source_sq, target_sq, piece, p, capture_flag, 0, 0, 0);
-            move_list.push_back(move);
+            move_list.emplace_back(source_sq, target_sq, piece, p, capture_flag, 0, 0, 0);
 
             attacks ^= 1ULL << target_sq;
         }
@@ -886,8 +884,7 @@ void generate_rook_moves(const Board &board, std::vector<Move> &move_list) {
             int target_sq = get_lsb_index(attacks);
 
             bool capture_flag = (board.coloredPieces[!Color] >> target_sq) & 1ULL;
-            Move move = Move(source_sq, target_sq, piece, p, capture_flag, 0, 0, 0);
-            move_list.push_back(move);
+            move_list.emplace_back(source_sq, target_sq, piece, p, capture_flag, 0, 0, 0);
 
             attacks ^= 1ULL << target_sq;
         }
@@ -911,8 +908,7 @@ void generate_queen_moves(const Board &board, std::vector<Move> &move_list) {
             int target_sq = get_lsb_index(attacks);
 
             bool capture_flag = (board.coloredPieces[!Color] >> target_sq) & 1ULL;
-            Move move = Move(source_sq, target_sq, piece, p, capture_flag, 0, 0, 0);
-            move_list.push_back(move);
+            move_list.emplace_back(source_sq, target_sq, piece, p, capture_flag, 0, 0, 0);
 
             attacks ^= 1ULL << target_sq;
         }
@@ -931,8 +927,7 @@ void generate_king_moves_white(const Board &board, std::vector<Move> &move_list)
         int target_sq = get_lsb_index(attacks);
 
         bool capture_flag = (board.coloredPieces[BLACK] >> target_sq) & 1ULL;
-        Move move = Move(source_sq, target_sq, K, p, capture_flag, 0, 0, 0);
-        move_list.push_back(move);
+        move_list.emplace_back(source_sq, target_sq, K, p, capture_flag, 0, 0, 0);
 
         attacks ^= 1ULL << target_sq;
     }
@@ -953,11 +948,11 @@ void generate_king_moves_white(const Board &board, std::vector<Move> &move_list)
     bool kingside = kingside_rights && no_blockers_kingside;
 
     if (queenside) {
-        move_list.push_back(Move(source_sq, 2, K, p, 0, 0, 0, 1));
+        move_list.emplace_back(source_sq, 2, K, p, 0, 0, 0, 1);
     }
 
     if (kingside) {
-        move_list.push_back(Move(source_sq, 6, K, p, 0, 0, 0, 1));
+        move_list.emplace_back(source_sq, 6, K, p, 0, 0, 0, 1);
     }
 }
 
@@ -972,8 +967,7 @@ void generate_king_moves_black(const Board &board, std::vector<Move> &move_list)
         int target_sq = get_lsb_index(attacks);
 
         bool capture_flag = (board.coloredPieces[WHITE] >> target_sq) & 1ULL;
-        Move move = Move(source_sq, target_sq, k, p, capture_flag, 0, 0, 0);
-        move_list.push_back(move);
+        move_list.emplace_back(source_sq, target_sq, k, p, capture_flag, 0, 0, 0);
 
         attacks ^= 1ULL << target_sq;
     }
@@ -993,11 +987,11 @@ void generate_king_moves_black(const Board &board, std::vector<Move> &move_list)
     bool kingside = kingside_rights && no_blockers_kingside;
 
     if (queenside) {
-        move_list.push_back(Move(source_sq, 2 + 56, k, p, 0, 0, 0, 1));
+        move_list.emplace_back(source_sq, 2 + 56, k, p, 0, 0, 0, 1);
     }
 
     if (kingside) {
-        move_list.push_back(Move(source_sq, 6 + 56, k, p, 0, 0, 0, 1));
+        move_list.emplace_back(source_sq, 6 + 56, k, p, 0, 0, 0, 1);
     }
 }
 

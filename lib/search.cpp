@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <time.h>
 #include <math.h>
 
@@ -214,43 +215,45 @@ int Searcher::score_move(const Board &board, Move move) const {
     return 0;
 }
 
-Move pop_best(MoveHeap &heap, const std::vector<Move> &move_list) {
+Move pop_best(MoveHeap &heap) {
     // moves max to the back
     std::ranges::pop_heap(heap);
-    auto [_, index] = heap.back();
+    auto [_, move] = heap.back();
     heap.pop_back();
-    return move_list[index];
+    return move;
 }
 
-Move safe_pop_best(MoveHeap &heap, const std::vector<Move> &move_list) {
+Move safe_pop_best(MoveHeap &heap) {
     if (heap.empty()) {
         return Move(0);
     } else {
-        return pop_best(heap, move_list);
+        return pop_best(heap);
     }
 }
 
-void Searcher::init_heap_only(MoveHeap &heap, std::vector<Move> &move_list, const Board &board) const {
+void Searcher::init_heap_only(MoveHeap &heap, const std::vector<Move> &move_list, const Board &board) const {
     heap.reserve(move_list.size());
-    for (size_t i=0; i < move_list.size(); ++i) {
-        heap.emplace_back(score_move(board, move_list[i]), i);
-    }
+    std::transform(
+        move_list.begin(),
+        move_list.end(),
+        std::back_inserter(heap),
+        [&self = std::as_const(*this), &board = std::as_const(board)](Move move) {
+        return std::make_pair(self.score_move(board, move), move);
+    });
 
     std::ranges::make_heap(heap);
 }
 
-HeapInfo Searcher::init_move_heap(std::vector<Move> &move_list, Move tt_move, const Board &board) const {
+HeapInfo Searcher::init_move_heap(const std::vector<Move> &move_list, Move tt_move, const Board &board) const {
     MoveHeap heap;
     if (!move_list.empty()) {
-        auto it = std::find(move_list.begin(), move_list.end(), tt_move);
+        auto it = std::find(move_list.cbegin(), move_list.cend(), tt_move);
         if (it == move_list.end()) {
             init_heap_only(heap, move_list, board);
 
-            Move move = pop_best(heap, move_list);
+            Move move = pop_best(heap);
             return HeapInfo(heap, move, true);
         } else {
-            std::swap(*it, move_list.back());
-            move_list.pop_back();
             return HeapInfo(heap, tt_move, false);
         }
     }
@@ -322,7 +325,7 @@ int Searcher::quiscence(Board &board, int alpha, int beta) {
     while (move != Move(0)) {
         bool king_safe = board.make_move_safe(move, state_stack);
         if (!king_safe) {
-            move = safe_pop_best(heap, move_list);
+            move = safe_pop_best(heap);
             continue;
         }
 
@@ -347,16 +350,12 @@ int Searcher::quiscence(Board &board, int alpha, int beta) {
         }
 
         if (!made_heap) {
-            heap.reserve(move_list.size());
-            for (size_t i=0; i < move_list.size(); ++i) {
-                // only need mvv_lva for q-search
-                heap.emplace_back(mvv_lva(board, move_list[i]), i);
-            }
-
-            std::ranges::make_heap(heap);
+            // TODO: could specialize this function to only use mvv_lva for q-search.
+            // Also at call before loop
+            init_heap_only(heap, move_list, board);
             made_heap = true;
         }
-        move = safe_pop_best(heap, move_list);
+        move = safe_pop_best(heap);
     }
 
     return alpha;
@@ -408,7 +407,7 @@ int Searcher::negamax_rec(Board &board, int alpha, int beta, int depth) {
     while (move != Move(0)) {
         bool king_safe = board.make_move_safe(move, state_stack);
         if (!king_safe) {
-            move = safe_pop_best(heap, move_list);
+            move = safe_pop_best(heap);
             continue;
         }
         moves_searched++;
@@ -515,7 +514,7 @@ int Searcher::negamax_rec(Board &board, int alpha, int beta, int depth) {
             made_heap = true;
         }
 
-        move = safe_pop_best(heap, move_list);
+        move = safe_pop_best(heap);
     }
 
     ply--;
