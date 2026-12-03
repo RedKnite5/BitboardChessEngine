@@ -318,8 +318,7 @@ int Searcher::quiscence(Board &board, int alpha, int beta) {
 
     // TODO: if in check look for checkmate/stalemate and go over evasions
 
-    std::vector<Move> move_list;
-    generate_capture_moves(board, move_list);
+    std::vector<Move> move_list = generate_capture_moves(board);
     auto [heap, move, made_heap] = init_move_heap(move_list, tt_move, board);
 
     while (move != Move(0)) {

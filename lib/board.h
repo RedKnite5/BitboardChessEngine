@@ -238,7 +238,7 @@ int mvv_lva(const Board &board, Move move);
 
 void generate_moves(const Board &board, std::vector<Move> &move_list);
 std::vector<Move> generate_moves(const Board &board);
-void generate_capture_moves(const Board &board, std::vector<Move> &move_list);
+std::vector<Move> generate_capture_moves(const Board &board);
 
 void generate_legal_moves(const Board &board, std::vector<Move> &move_list);
 
