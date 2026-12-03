@@ -787,7 +787,7 @@ void generate_pawn_moves(const Board &board, std::vector<Move> &move_list) {
                 move_list.emplace_back(cur_move | (piece_select(r, Color) << PROMOTION_SHIFT));
             }
 
-            attacks ^= 1ULL << target_sq;
+            attacks &= attacks - 1;
         }
 
         move ^= CAPTURE_FLAG;
@@ -816,7 +816,7 @@ void generate_pawn_moves(const Board &board, std::vector<Move> &move_list) {
         }
         
 
-        p_bb ^= 1ULL << source_sq;
+        p_bb &= p_bb - 1;
     }
 }
 
@@ -836,9 +836,9 @@ void generate_knight_moves(const Board &board, std::vector<Move> &move_list) {
             bool capture_flag = (board.coloredPieces[!Color] >> target_sq) & 1ULL;
             move_list.emplace_back(source_sq, target_sq, piece, p, capture_flag, 0, 0, 0);
 
-            attacks ^= 1ULL << target_sq;
+            attacks &= attacks - 1;
         }
-        kn_bb ^= 1ULL << source_sq;
+        kn_bb &= kn_bb - 1;
     }
 }
 
@@ -859,9 +859,9 @@ void generate_bishop_moves(const Board &board, std::vector<Move> &move_list) {
             bool capture_flag = (board.coloredPieces[!Color] >> target_sq) & 1ULL;
             move_list.emplace_back(source_sq, target_sq, piece, p, capture_flag, 0, 0, 0);
 
-            attacks ^= 1ULL << target_sq;
+            attacks &= attacks - 1;
         }
-        b_bb ^= 1ULL << source_sq;
+        b_bb &= b_bb - 1;
     }
 }
 
@@ -882,9 +882,9 @@ void generate_rook_moves(const Board &board, std::vector<Move> &move_list) {
             bool capture_flag = (board.coloredPieces[!Color] >> target_sq) & 1ULL;
             move_list.emplace_back(source_sq, target_sq, piece, p, capture_flag, 0, 0, 0);
 
-            attacks ^= 1ULL << target_sq;
+            attacks &= attacks - 1;
         }
-        r_bb ^= 1ULL << source_sq;
+        r_bb &= r_bb - 1;
     }
 }
 
@@ -906,9 +906,9 @@ void generate_queen_moves(const Board &board, std::vector<Move> &move_list) {
             bool capture_flag = (board.coloredPieces[!Color] >> target_sq) & 1ULL;
             move_list.emplace_back(source_sq, target_sq, piece, p, capture_flag, 0, 0, 0);
 
-            attacks ^= 1ULL << target_sq;
+            attacks &= attacks - 1;
         }
-        q_bb ^= 1ULL << source_sq;
+        q_bb &= q_bb - 1;
     }
 }
 
@@ -927,7 +927,7 @@ void generate_king_moves(const Board &board, std::vector<Move> &move_list) {
         bool capture_flag = (board.coloredPieces[!Color] >> target_sq) & 1ULL;
         move_list.emplace_back(source_sq, target_sq, piece, p, capture_flag, 0, 0, 0);
 
-        attacks ^= 1ULL << target_sq;
+        attacks &= attacks - 1;
     }
 
     //  Castle_wk | Castle_wq | Castle_bk | Castle_bq;
@@ -1014,10 +1014,10 @@ void generate_pawn_captures(const Board &board, std::vector<Move> &move_list) {
                 move_list.emplace_back(cur_move | (piece_select(r, Color) << PROMOTION_SHIFT));
             }
 
-            attacks ^= 1ULL << target_sq;
+            attacks &= attacks - 1;
         }
 
-        p_bb ^= 1ULL << source_sq;
+        p_bb &= p_bb - 1;
     }
 }
 
@@ -1029,19 +1029,14 @@ void generate_knight_captures(const Board &board, std::vector<Move> &move_list) 
     while (kn_bb) {
         int source_sq = get_lsb_index(kn_bb);
 
-        U64 attacks = knightAttackMasks[source_sq] & ~board.coloredPieces[Color];
+        U64 attacks = knightAttackMasks[source_sq] & board.coloredPieces[!Color];
 
         while (attacks) {
             int target_sq = get_lsb_index(attacks);
-
-            bool capture_flag = (board.coloredPieces[!Color] >> target_sq) & 1ULL;
-            if (capture_flag) {
-                move_list.emplace_back(source_sq, target_sq, piece, p, 1, 0, 0, 0);
-            }
-
-            attacks ^= 1ULL << target_sq;
+            move_list.emplace_back(source_sq, target_sq, piece, p, 1, 0, 0, 0);
+            attacks &= attacks - 1;
         }
-        kn_bb ^= 1ULL << source_sq;
+        kn_bb &= kn_bb - 1;
     }
 }
 
@@ -1054,19 +1049,14 @@ void generate_bishop_captures(const Board &board, std::vector<Move> &move_list) 
         int source_sq = get_lsb_index(b_bb);
 
         U64 attacks = get_bishop_attacks(source_sq, board.allPieces);
-        attacks &= ~board.coloredPieces[Color];
+        attacks &= board.coloredPieces[!Color];
 
         while (attacks) {
             int target_sq = get_lsb_index(attacks);
-
-            bool capture_flag = (board.coloredPieces[!Color] >> target_sq) & 1ULL;
-            if (capture_flag) {
-                move_list.emplace_back(source_sq, target_sq, piece, p, 1, 0, 0, 0);
-            }
-
-            attacks ^= 1ULL << target_sq;
+            move_list.emplace_back(source_sq, target_sq, piece, p, 1, 0, 0, 0);
+            attacks &= attacks - 1;
         }
-        b_bb ^= 1ULL << source_sq;
+        b_bb &= b_bb - 1;
     }
 }
 
@@ -1079,19 +1069,14 @@ void generate_rook_captures(const Board &board, std::vector<Move> &move_list) {
         int source_sq = get_lsb_index(r_bb);
 
         U64 attacks = get_rook_attacks(source_sq, board.allPieces);
-        attacks &= ~board.coloredPieces[Color];
+        attacks &= board.coloredPieces[!Color];
 
         while (attacks) {
             int target_sq = get_lsb_index(attacks);
-
-            bool capture_flag = (board.coloredPieces[!Color] >> target_sq) & 1ULL;
-            if (capture_flag) {
-                move_list.emplace_back(source_sq, target_sq, piece, p, 1, 0, 0, 0);
-            }
-
-            attacks ^= 1ULL << target_sq;
+            move_list.emplace_back(source_sq, target_sq, piece, p, 1, 0, 0, 0);
+            attacks &= attacks - 1;
         }
-        r_bb ^= 1ULL << source_sq;
+        r_bb &= r_bb - 1;
     }
 }
 
@@ -1105,19 +1090,14 @@ void generate_queen_captures(const Board &board, std::vector<Move> &move_list) {
 
         U64 attacks = get_bishop_attacks(source_sq, board.allPieces);
         attacks |= get_rook_attacks(source_sq, board.allPieces);
-        attacks &= ~board.coloredPieces[Color];
+        attacks &= board.coloredPieces[!Color];
 
         while (attacks) {
             int target_sq = get_lsb_index(attacks);
-
-            bool capture_flag = (board.coloredPieces[!Color] >> target_sq) & 1ULL;
-            if (capture_flag) {
-                move_list.emplace_back(source_sq, target_sq, piece, p, 1, 0, 0, 0);
-            }
-
-            attacks ^= 1ULL << target_sq;
+            move_list.emplace_back(source_sq, target_sq, piece, p, 1, 0, 0, 0);
+            attacks &= attacks - 1;
         }
-        q_bb ^= 1ULL << source_sq;
+        q_bb &= q_bb - 1;
     }
 }
 
@@ -1128,17 +1108,12 @@ void generate_king_captures(const Board &board, std::vector<Move> &move_list) {
     U64 k_bb = board.bitboards[piece];
     int source_sq = get_lsb_index_safe(k_bb);  // undefined behavior if no king on board
     U64 attacks = kingAttackMasks[source_sq];
-    attacks &= ~board.coloredPieces[Color];
+    attacks &= board.coloredPieces[!Color];
 
     while (attacks) {
         int target_sq = get_lsb_index(attacks);
-
-        bool capture_flag = (board.coloredPieces[!Color] >> target_sq) & 1ULL;
-        if (capture_flag) {
-            move_list.emplace_back(source_sq, target_sq, piece, p, 1, 0, 0, 0);
-        }
-
-        attacks ^= 1ULL << target_sq;
+        move_list.emplace_back(source_sq, target_sq, piece, p, 1, 0, 0, 0);
+        attacks &= attacks - 1;
     }
 }
 
