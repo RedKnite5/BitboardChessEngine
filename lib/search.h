@@ -127,3 +127,4 @@ class Game {
 };
 Q_DECLARE_METATYPE(std::shared_ptr<Game>)
 
+void perft_correctness();

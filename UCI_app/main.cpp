@@ -446,9 +446,10 @@ void search_test() {
 
 
 int main(int argc, char **argv) {
-    //search_test();
+    search_test();
+    perft_correctness();
 
-    UCI_loop();
+    //UCI_loop();
 }
 
 
