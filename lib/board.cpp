@@ -316,6 +316,17 @@ void Move::print_move() const {
     printf("%s\n", format().c_str());
 }
 
+void Move::print_move_full() const {
+    printf("%s promotion: %c capture: %d, double_push: %d, enpassant: %d, castle: %d\n",
+        format().c_str(),
+        ascii_pieces[get_move_piece()],
+        get_capture_flag() != 0,
+        get_double_push_flag() != 0,
+        get_enpassant_flag() != 0,
+        get_castle_flag() != 0
+    );
+}
+
 std::string Move::format() const {
     return std::format("{}{}{}",
         ascii_pieces[get_move_piece()],
@@ -1120,7 +1131,7 @@ void generate_king_captures(const Board &board, std::vector<Move> &move_list) {
 Move findUserMoveUnambiguous(ShortMove move, const Board &board) {
     int source = move.source;
     int dest = move.dest;
-    int move_piece = 0;
+    size_t move_piece = 0;
     int capture = 0;
     int double_push = 0;
     int enpassant = 0;
@@ -1135,7 +1146,7 @@ Move findUserMoveUnambiguous(ShortMove move, const Board &board) {
         [move](U64 bitboard) {
             return bitboard & (1ULL << move.source);
     });
-    move_piece = *it;
+    move_piece = std::distance(board.bitboards.cbegin(), it);
 
     if (move_piece == P && dest == source + two_rows) {
         double_push = 1;
@@ -1402,7 +1413,8 @@ bool Board::make_move(Move move) {
             break;
         
         default:
-            move.print_move();
+            printf("Error: ");
+            move.print_move_full();
             printBoard(*this);
             assert(false);             // catch in debug
             __builtin_unreachable();   // optimize in release

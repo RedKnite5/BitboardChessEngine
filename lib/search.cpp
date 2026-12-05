@@ -1,17 +1,17 @@
 //#include "mainwindow.h"
 
-#include <QApplication>
+//#include <QApplication>
 
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
+#include <memory>
 #include <time.h>
 #include <math.h>
 
 #include <algorithm>
 #include <utility>
 #include <vector>
-#include <ranges>
 #include <algorithm>
 
 #include "board.h"
@@ -132,7 +132,7 @@ void print_pv(const std::array<Move, PV_SIZE> &pv) {
 
 std::pair<int32_t, Move> TT::probe(uint64_t key, int depth, int alpha, int beta) const {
     //return INT32_MAX;  // sentinal value to mean value unknown
-    TTEntry const *entry = &tt[key % TT::TableSize];
+    TTEntry const *entry = &(*tt)[key % TT::TableSize];
     if (key >> 32 != entry->key) {
         return std::make_pair(INT32_MAX, Move(0));
     }
@@ -151,26 +151,33 @@ std::pair<int32_t, Move> TT::probe(uint64_t key, int depth, int alpha, int beta)
         return std::make_pair(beta, Move(entry->best));
     }
 
-    return std::make_pair(INT32_MAX, Move(0));
+    return std::make_pair(INT32_MAX, Move(entry->best));
 }
 
 void TT::set(uint64_t key, Move best, int depth, int value, int ply, AlphaBeta flags) {
-    TTEntry *entry = &tt[key % TT::TableSize];
+    TTEntry *entry = &(*tt)[key % TT::TableSize];
 
     if (depth < entry->depth && ply == entry->root_ply) {
         return;
     }
 
+    if (best != Move(0) || entry->key != (key >> 32)) {
+        entry->best = best;
+    }
+
     entry->key = key >> 32;
     entry->value = value;
-    entry->best = best;
     entry->depth = depth;
     entry->root_ply = ply;
     entry->flags = flags;
 }
 
 void TT::reset() {
-    memset(tt, 0, TableSize*sizeof(TTEntry));
+    tt->fill(TTEntry{});
+}
+
+TT::TT() {
+    tt = std::make_unique<std::array<TTEntry, TableSize>>();
 }
 
 void Settings::checkup() {
@@ -304,7 +311,6 @@ int Searcher::quiscence(Board &board, int alpha, int beta) {
         return tt_score;
     }
 
-    //int eval_score = evaluate(board);
     int eval_score = pesto_eval(board);
 
     if (eval_score >= beta) {
@@ -382,7 +388,8 @@ int Searcher::negamax_rec(Board &board, int alpha, int beta, int depth) {
 
     Move tt_move = Move(0);
     if (ply > 0) {
-        auto [tt_score, tt_move] = tt.probe(board.hash_key, depth, alpha, beta);
+        int tt_score;
+        std::tie(tt_score, tt_move) = tt.probe(board.hash_key, depth, alpha, beta);
         if (tt_score != INT32_MAX) {
             ply--;
             return tt_score;
@@ -397,11 +404,15 @@ int Searcher::negamax_rec(Board &board, int alpha, int beta, int depth) {
 
     std::vector<Move> move_list = generate_moves(board);
     auto [heap, move, made_heap] = init_move_heap(move_list, tt_move, board);
+    if (move == Move(0)) {
+        move = safe_pop_best(heap);
+    }
 
     bool legal_moves = false;
     unsigned int pv_index = pv_index_calc(ply);
     int moves_searched = -1;
     int score;
+    Move best_move = Move(0);
 
     while (move != Move(0)) {
         bool king_safe = board.make_move_safe(move, state_stack);
@@ -488,11 +499,9 @@ int Searcher::negamax_rec(Board &board, int alpha, int beta, int depth) {
             }
 
             alpha = score;
+            best_move = move;
 
             pv[pv_index] = move;
-            // if (ply > MAX_PLY) {
-            //     printf("ply: %d\n");
-            // }
 
             // https://chessprogramming.org/Triangular_PV-Table#implementations
             std::copy_n(
@@ -529,7 +538,7 @@ int Searcher::negamax_rec(Board &board, int alpha, int beta, int depth) {
         }
     }
 
-    tt.set(board.hash_key, pv[pv_index], depth, alpha, board.ply() - ply, hash_flag);
+    tt.set(board.hash_key, best_move, depth, alpha, board.ply() - ply, hash_flag);
     return alpha;
 }
 

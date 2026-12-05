@@ -43,6 +43,8 @@ Thumbs.db
 *.log
 notes_on_testing.txt
 
+test/*.epd*
+
 # qtcreator generated files
 *.pro.user*
 

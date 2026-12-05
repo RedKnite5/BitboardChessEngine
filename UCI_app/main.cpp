@@ -54,7 +54,7 @@ void run_engine(Game &game, atomic<bool> *stopped) {
 
 
 Move findUserMoveUnambiguous(int userSource, int userDest, int userProm, const std::vector<Move> &move_list) {
-    for (auto move : move_list) {
+    for (Move move : move_list) {
         int source_sq = move.get_move_source();
         int target_sq = move.get_move_target();
         int promotion = move.get_promotion();
@@ -355,6 +355,9 @@ void search_test() {
     Game game = Game();
     const int depth = 9;
 
+    long long start_time = current_time_us();
+    game.S.settings.start_time = start_time;
+
     // 3 positions only
     // total nodes: 14027325
     // total nodes: 37988530
@@ -378,6 +381,9 @@ void search_test() {
     // total nodes: 46661376  // move heap quiscence
     // total nodes: 28484747  // move heap quiscence (fixed) backwards
 
+    // total nodes: 23204049  // fixed quiescence
+    // total nodes: 16466506  // fixed tt move never considered
+
     std::vector<ShortMove> user_move_list = {{
         {E2, E4, p},
         {E7, E5, p}
@@ -388,6 +394,7 @@ void search_test() {
         game.S.negamax(game.board, depth);
         nodes += game.S.nodes;
         Move userMove = findUserMoveUnambiguous(shortMove, game.board);
+        userMove.print_move();
         game.board.make_move(userMove);
 
         //printf("history: %d %d %d\n", game.S.history_moves[p][F7], game.S.history_moves[P][F7], game.S.history_moves[R][A6]);
@@ -404,6 +411,7 @@ void search_test() {
     // printf("\n");
 
     Game g2 = Game("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1");
+    g2.S.settings.start_time = start_time;
 
     user_move_list = {{
         {D5, E6, p},
@@ -414,6 +422,7 @@ void search_test() {
         g2.S.negamax(g2.board, depth);
         nodes += g2.S.nodes;
         Move userMove = findUserMoveUnambiguous(shortMove, g2.board);
+        userMove.print_move();
         g2.board.make_move(userMove);
 
         // print(game.S.history_moves);
@@ -492,6 +501,10 @@ c-chess-cli_linux -sprt elo1=10 -games 500 -concurrency 10 -each tc=10+.5 \
     -engine name=MoveHeap cmd=./MoveHeap
 
 
+c-chess-cli_linux -sprt elo1=10 -games 500 -concurrency 10 -each tc=10+.5 \
+    -openings file=./Chess/test/UHO_Lichess_4560_v1.epd order=random -repeat \
+    -engine name=Current cmd=./Chess/UCI_app/UCI_app \
+    -engine name=TT_Heap cmd=./TT_Heap
 
 
 Score of base vs age: 3 - 4 - 13  [0.475] 20

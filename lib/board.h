@@ -152,6 +152,7 @@ struct Move {
     }
 
     void print_move() const;
+    void print_move_full() const;
     std::string format() const;
     std::string format_uci() const;
 };

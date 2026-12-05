@@ -41,18 +41,12 @@ constexpr int MB_TT = 1024*1024 / sizeof(TTEntry);
 
 struct TT {
     static const int TableSize = 2*MB_TT;
-    TTEntry tt[TableSize] = {};
+    std::unique_ptr<std::array<TTEntry, TableSize>> tt;
 
     std::pair<int32_t, Move> probe(uint64_t key, int depth, int alpha, int beta) const;
     void set(uint64_t key, Move best, int depth, int value, int ply, AlphaBeta flags);
 
-    TT() = default;
-
-    // Delete the copy constructor
-    TT(const TT& other) = delete;
-
-    // Delete the copy assignment operator
-    TT& operator=(const TT& other) = delete;
+    TT();
 
     void reset();
 };
@@ -94,7 +88,6 @@ class Searcher {
     int ply = -1;
 
     std::array<std::array<Move, MAX_PLY>, 2> killer_moves = {};
-    //std::array<std::array<short, 64>, 12> history_moves = {};
     History history_moves = {};
 
 
