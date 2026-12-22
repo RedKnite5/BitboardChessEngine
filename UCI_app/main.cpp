@@ -89,7 +89,6 @@ Board parse_position(string_view s) {
     s.remove_prefix(moves_start + 7);
 
     // parse moves
-    std::vector<Move> move_list;
     unsigned i = 0;
     while (i+3 < s.length()) {
         int source_file = s[i] - 'a';
@@ -116,8 +115,10 @@ Board parse_position(string_view s) {
 
         //printf("source: %s, dest: %s\n", square_coords[source_sq], square_coords[dest_sq]);
 
-        generate_moves(board, move_list);
-        Move userMove = findUserMoveUnambiguous(source_sq, dest_sq, promotion, move_list);
+        //generate_moves(board, move_list);
+        //Move userMove = findUserMoveUnambiguous(source_sq, dest_sq, promotion, move_list);
+        ShortMove sm{.source =  Square(source_sq), .dest =  Square(dest_sq), .promotion =  promotion};
+        Move userMove = findUserMoveUnambiguous(sm, board);
         bool legal = board.make_move(userMove);
         if (!legal) {
             printf("Error Illegal Move: ");
@@ -446,10 +447,10 @@ void search_test() {
 
 
 int main(int argc, char **argv) {
-    search_test();
-    perft_correctness();
+    //search_test();
+    //perft_correctness();
 
-    //UCI_loop();
+    UCI_loop();
 }
 
 
@@ -482,9 +483,10 @@ c-chess-cli_linux -sprt elo1=10 -games 500 -concurrency 10 -each tc=10+.5 \
 
 //Score of pesto_aspiration vs MoveHeap: 3 - 44 - 10  [0.140] 57
 
-c-chess-cli_linux -sprt -games 500 -concurrency 10 -each tc=10+.5 option."Move Overhead"=5 \
-    -engine option.UCI_LimitStrength=true option.UCI_Elo=2200 option.Threads=1 cmd=~/chess_utils/stockfish/stockfish-linux-x86-64-universal \
-    -engine cmd=./UCI_app
+c-chess-cli_linux -sprt -games 1000 -concurrency 10 -each tc=10+.5 option."Move Overhead"=5 \
+    -openings file=./Chess/test/UHO_Lichess_4560_v1.epd order=random -repeat \
+    -engine cmd=./Chess/UCI_app/UCI_app
+    -engine option.UCI_LimitStrength=true option.UCI_Elo=2300 option.Threads=1 cmd=~/chess_utils/stockfish/stockfish-linux-x86-64-universal \
 
 
     tc=120+1 option."Move Overhead"=10  stockfish: UCI_Elo=2000
