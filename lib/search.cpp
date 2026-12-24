@@ -180,8 +180,15 @@ TT::TT() {
     tt = std::make_unique<std::array<TTEntry, TableSize>>();
 }
 
-void Settings::checkup() {
+void Settings::checkup(long long nodes) {
+    if ((nodes & 2047) != 0) {
+        return;
+    }
+
     if (time_set == true && current_time_us() > stop_time) {
+        *stopped = true;
+    }
+    if (nodes_set == true && nodes > max_nodes) {
         *stopped = true;
     }
 }
@@ -300,9 +307,7 @@ int Searcher::null_move_pruning(Board &board, int depth, int beta) {
 
 
 int Searcher::quiscence(Board &board, int alpha, int beta) {
-    if ((nodes & 2047) == 0) {
-        settings.checkup();
-    }
+    settings.checkup(nodes);
 
     nodes++;
 
@@ -377,9 +382,7 @@ int Searcher::negamax_rec(Board &board, int alpha, int beta, int depth) {
         return quiscence(board, alpha, beta);
     }
 
-    if ((nodes & 2047) == 0) {
-        settings.checkup();
-    }
+    settings.checkup(nodes);
 
     nodes++;
     ply++;
@@ -561,11 +564,13 @@ Move Searcher::negamax(Board &board, int depth) {
             printf("alpha: %d beta: %d\n", alpha, beta);
         }
 
-        printf("info depth %d score cp %d nodes %lld time %lld ",
-            current_depth, score, nodes, (current_time_us() - settings.start_time) / 1000
-        );
-        print_pv(pv);
-        printf("\n");
+        if (settings.print_output) {
+            printf("info depth %d score cp %d nodes %lld time %lld ",
+                current_depth, score, nodes, (current_time_us() - settings.start_time) / 1000
+            );
+            print_pv(pv);
+            printf("\n");
+        }
 
         if (settings.stopped != nullptr) {
             if (*settings.stopped == true) {

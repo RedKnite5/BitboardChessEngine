@@ -16,7 +16,7 @@ INCLUDEPATH += ../lib
 
 PRE_TARGETDEPS += ../lib/libchess.a
 
-SOURCES += main.cpp
+SOURCES += main.cpp board_tests.cpp  search_tests.cpp
 
 DESTDIR = bin
 TARGET = ChessTest
@@ -24,5 +24,6 @@ TARGET = ChessTest
 QMAKE_CXXFLAGS += -fconstexpr-ops-limit=100000000 -g  # 100 million
 QMAKE_CXXFLAGS += -std=c++20
 
+QMAKE_CXXFLAGS_RELEASE -= -O2
 QMAKE_CXXFLAGS_RELEASE += -g -O3
 

@@ -54,10 +54,13 @@ struct TT {
 struct Settings {
     long long start_time = 0;
     long long stop_time = 0;
+    long long max_nodes = 0;
     std::atomic<bool> *stopped = nullptr;
     bool time_set = false;
+    bool nodes_set = false;
+    bool print_output = true;
 
-    void checkup();
+    void checkup(long long nodes);
     void set_stopped_ptr(std::atomic<bool> *aStopped);
 };
 

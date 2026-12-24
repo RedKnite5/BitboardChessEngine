@@ -548,7 +548,7 @@ Board::Board(const char *str) {
     }
 
     if (str[i] != ' ') {
-        std::cerr << "Invalid character after en passant square in FEN string: " << str[i] << std::endl;
+        std::cerr << "Invalid character after en passant square in FEN string: '" << str[i] << "'" << std::endl;
         exit(EXIT_FAILURE);
     }
     i++;
@@ -561,8 +561,9 @@ Board::Board(const char *str) {
     }
     
     if (str[i] != ' ') {
-        std::cerr << "Invalid character after half-move clock in FEN string:" << std::endl;
+        std::cerr << "Invalid character after half-move clock in FEN string:\n";
         std::cerr << "str[i] = '" << str[i] << "'" << std::endl;
+        std::cerr << "FEN: " << str << std::endl;
         exit(EXIT_FAILURE);
     }
     i++;
